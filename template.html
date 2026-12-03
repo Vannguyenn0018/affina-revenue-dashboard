@@ -69,7 +69,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <div class="sp"><span id="scp" class="chip"></span></div>
 <button id="ft" type="button" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Bộ lọc<b id="fc"></b></button><button id="rs" style="display:none">Đặt lại</button></div>
 <div class="fb" id="fb">
-<div class="f ms" id="m-st"><label>Trạng thái HĐ</label></div><div class="f ms" id="m-ch"><label>Kênh bán</label></div><div class="f ms" id="m-q3"><label>Cấp 1 · VCD/SBDD</label></div><div class="f ms" id="m-q2"><label>Cấp 2 · BDD</label></div><div class="f ms" id="m-q1"><label>Cấp 3 · BDM</label></div>
+<div class="f ms" id="m-st"><label>Trạng thái HĐ</label></div><div class="f ms" id="m-ch"><label>Kênh bán</label></div><div class="f ms" id="m-q3"><label>Cấp 1 · VCD</label></div><div class="f ms" id="m-q2"><label>Cấp 2 · BDD/SBDD</label></div><div class="f ms" id="m-q1"><label>Cấp 3 · BDM</label></div>
 <div class="f ms" id="m-lb"><label>Nhóm sản phẩm</label></div><div class="f ms" id="m-sp"><label>Tên sản phẩm</label></div>
 </div></div>
 
@@ -81,18 +81,18 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 
 <section class="tab" id="pr"><div class="c"><div class="hd"><div><h3>Báo cáo production</h3><div class="d">Đã cấp / đã thanh toán chưa cấp, theo Online (trong App) và Offline · MTD so với tháng trước (LM) và cùng kỳ năm trước (LYSM) · YTD so với năm trước (LY)</div></div><div class="seg" id="sm"><button class="on" data-m="p">Phí BH</button><button data-m="n">Số HĐ</button></div></div><div class="tw" id="pt"></div><div class="nt">Đơn “đã thanh toán, chưa cấp” là ảnh chụp hiện tại nên không có số cùng kỳ năm trước; đơn Offline chưa có nguồn dữ liệu chờ cấp. Đơn Offline được nhập bổ sung sau nên tháng gần nhất có thể chưa đủ.</div></div>
 <div class="g2" style="grid-template-columns:1fr"><div class="c"><h3>Lũy kế phí theo ngày trong tháng</h3><div class="d" id="dyd"></div><div class="cv"><canvas id="c2"></canvas></div></div>
-</div><div class="c"><h3>Phí theo VCD / SBDD (top 12)</h3><div class="d">Theo quản lý lúc bán · tháng báo cáo · so sánh cùng kỳ</div><div class="tw" id="sb"></div></div><div class="c"><h3>Ma trận kênh × nhóm sản phẩm</h3><div class="d">Phí tháng báo cáo (đậm = lớn) và % so với kỳ so sánh đang chọn (MoM / YoY)</div><div class="tw" id="mxm"></div></div></section>
+</div><div class="c"><h3>Phí theo VCD (top 12)</h3><div class="d">Theo quản lý lúc bán · tháng báo cáo · so sánh cùng kỳ</div><div class="tw" id="sb"></div></div><div class="c"><h3>Ma trận kênh × nhóm sản phẩm</h3><div class="d">Phí tháng báo cáo (đậm = lớn) và % so với kỳ so sánh đang chọn (MoM / YoY)</div><div class="tw" id="mxm"></div></div></section>
 
 <section class="tab" id="mp"><div class="kpis" id="mk"></div>
 <div class="c"><h3>Active Manpower theo cấp</h3><div class="d" id="tamd"></div><div class="tw" id="tam"></div></div>
 <div class="c"><h3>Active Team theo cấp</h3><div class="d" id="tatd"></div><div class="tw" id="tat"></div></div>
 <div class="g75"><div class="c"><h3>M · Manpower — cơ cấu &amp; tuyển dụng</h3><div class="d">Inforce đầu kỳ + tuyển mới − chấm dứt = inforce cuối kỳ · so sánh tuyển mới với tháng trước, lũy kế năm và năm trước</div><div class="tw" id="t1"></div></div>
-<div class="c"><h3>Tuyển mới theo cấp · 12 tháng</h3><div class="d">Mỗi cột gồm BDD, BDM, DSA / CTV (VCD / SBDD nếu có) · số trên đầu cột là tổng</div><div class="cv"><canvas id="c3"></canvas></div></div></div>
+<div class="c"><h3>Tuyển mới theo cấp · 12 tháng</h3><div class="d">Mỗi cột gồm BDD / SBDD, BDM, DSA / CTV (VCD nếu có) · số trên đầu cột là tổng</div><div class="cv"><canvas id="c3"></canvas></div></div></div>
 <div class="g3"><div class="c"><h3>A · Active ratio theo thâm niên</h3><div class="d">Active = có ít nhất 1 đơn trong tháng · M1 = tháng đầu tiên</div><div class="tw" id="t2"></div></div>
 <div class="c"><h3>Tỷ lệ active · 12 tháng</h3><div class="d">% đại lý active trên inforce, theo thâm niên</div><div class="cv"><canvas id="c7"></canvas></div></div></div>
 <div class="g3"><div class="c"><h3>P · Productivity theo thâm niên</h3><div class="d">Phí BH bình quân trên mỗi đại lý active</div><div class="tw" id="t3"></div></div>
 <div class="c"><h3>Productivity · 12 tháng</h3><div class="d">Phí BH trên mỗi đại lý active</div><div class="cv"><canvas id="c8"></canvas></div></div></div>
-<div class="c"><h3>Scorecard theo VCD / SBDD</h3><div class="d">Đội ngũ (cây hiện tại) và production · top 15 theo phí tháng báo cáo</div><div class="tw" id="sc"></div></div>
+<div class="c"><h3>Scorecard theo VCD</h3><div class="d">Đội ngũ (cây hiện tại) và production · top 15 theo phí tháng báo cáo</div><div class="tw" id="sc"></div></div>
 <div class="g3"><div class="c"><h3>Đội ngũ theo nhóm kênh</h3><div class="d">Inforce, active, productivity và tuyển mới</div><div class="tw" id="cg"></div></div><div class="c"><h3>Top 15 đại lý theo phí</h3><div class="d">Tháng báo cáo · đã gồm đơn chờ cấp</div><div class="tw" id="ta"></div></div></div>
 <div class="c"><div class="hd"><div><h3>A · Average case size</h3><div class="d">Phí BH bình quân trên mỗi hợp đồng</div></div><div class="seg" id="sa"><button class="on" data-d="lb">Nhóm sản phẩm</button><button data-d="sp">Tên sản phẩm</button></div></div><div class="tw" id="t4"></div></div></section>
 
@@ -105,7 +105,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <li>Đã loại toàn bộ đơn “chưa thanh toán (bỏ dở)” và tài khoản test. Trạng thái HĐ gồm Đã cấp và Chờ cấp (đã thanh toán, chưa cấp); mặc định xem tổng cả hai, có thể lọc riêng từng trạng thái.</li>
 <li>Bộ lọc: chọn năm rồi tháng. Danh sách kênh, quản lý, sản phẩm chỉ hiện mục có HĐ trong năm đã chọn, số bên cạnh là số HĐ; chọn cấp trên thì cấp dưới tự thu hẹp theo. Nút MoM/YoY góc phải đổi kỳ so sánh nhấn mạnh trong thẻ KPI, biểu đồ xu hướng, nhận định và bảng đóng góp.</li><li>Mốc thời gian: ngày thanh toán (đơn chờ cấp: ngày nộp). Các so sánh MTD/YTD lấy cùng số ngày với kỳ báo cáo.</li>
 <li>Số HĐ: đếm gộp theo người được BH (1 người trên 1 số hợp đồng trong tháng, các dòng quyền lợi trùng được gộp, phí cộng lại). Case size = phí ÷ số HĐ. Đã loại các dòng có phí ≤ 0.</li>
-<li>Online = đơn trong App; Offline = đơn ngoài App và SME. VCD/SBDD, BDD, BDM là quản lý tại thời điểm bán (đơn cấp tay: cây hiện tại).</li>
+<li>Online = đơn trong App; Offline = đơn ngoài App và SME. VCD, BDD/SBDD, BDM là quản lý tại thời điểm bán (đơn cấp tay: cây hiện tại).</li>
 <li>Inforce = đại lý không bị khóa/nghỉ/xóa/từ chối và đã được tuyển tới kỳ đó. Active = có ≥1 đơn trong tháng. Thâm niên: M1 là tháng tạo mã, M4+ từ tháng thứ 4. Bộ lọc sản phẩm chỉ tác động lên production; số người theo bộ lọc kênh và quản lý.</li>
 <li>Tái tục: gộp theo hợp đồng + người được BH, tính theo tháng hết hạn; bỏ qua tháng chưa tới hạn.</li>
 <li>Manpower: inforce đầu kỳ = inforce cuối tháng trước; chấm dứt = đầu kỳ + tuyển mới − inforce cuối kỳ. Active Team: team = quản lý + toàn bộ nhánh bên dưới, active = nhánh có ≥1 đơn trong tháng (CM/LM/SMLY như Active Manpower). Active Manpower: CM = tháng báo cáo, LM = tháng trước, SMLY = cùng tháng năm trước (MTD cùng số ngày); tỷ lệ = active ÷ inforce cùng kỳ.</li>
@@ -115,25 +115,26 @@ const D=/*DATA*/,dic=D.dic,R=D.R,N=D.N,A=D.A,$=s=>document.querySelector(s),$$=s
 const fm=n=>{const a=Math.abs(n);return a>=1e9?(n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ':a>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':a>=1e3?Math.round(n/1e3).toLocaleString('vi-VN')+' k':Math.round(n).toLocaleString('vi-VN')},I=n=>Math.round(n).toLocaleString('vi-VN'),P=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+'%',lab=y=>'T'+(y%12+1)+'/'+Math.floor(y/12);
 const AY=+D.asof.slice(0,4)*12+ +D.asof.slice(5,7)-1,AD=+D.asof.slice(8);let focus=AY,cut=AD,FR,FN,FA,LM,LY,J;
 let CNT=0,FV=0,FVC=-1;const cw=r=>CNT?r[14]:1;
-const F={st:new Set,ch:new Set,q3:new Set,q2:new Set,q1:new Set,lb:new Set,sp:new Set},K=Object.keys(F),IX={st:10,ch:0,lb:1,sp:2,q3:3,q2:4,q1:5},UP={st:[],ch:['st'],q3:['st','ch'],q2:['st','ch','q3'],q1:['st','ch','q3','q2'],lb:['st'],sp:['st','lb']},NMS={st:'Trạng thái',ch:'Kênh',q3:'VCD/SBDD',q2:'BDD',q1:'BDM',lb:'Nhóm SP',sp:'Sản phẩm'};
+const F={st:new Set,ch:new Set,q3:new Set,q2:new Set,q1:new Set,lb:new Set,sp:new Set},K=Object.keys(F),IX={st:10,ch:0,lb:1,sp:2,q3:3,q2:4,q1:5},UP={st:[],ch:['st'],q3:['st','ch'],q2:['st','ch','q3'],q1:['st','ch','q3','q2'],lb:['st'],sp:['st','lb']},NMS={st:'Trạng thái',ch:'Kênh',q3:'VCD',q2:'BDD/SBDD',q1:'BDM',lb:'Nhóm SP',sp:'Sản phẩm'};
 dic.st=['Đã cấp','Chờ cấp (đã thanh toán)'];
 // Gắn chức danh vào nhãn bộ lọc Cấp 1/2/3: 'Tên (Chức danh)' (bảng tên->chức danh lấy từ Excel phân cấp, nạp lúc build)
 const TT=/*TITLES*/{};const cn=v=>String(v).replace(/\s+/g,' ').trim().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
 for(const q of['q3','q2','q1'])dic[q]=dic[q].map(v=>{if(/\)\s*$/.test(v)||/Chưa|Ban điều hành/.test(v))return v;const c=TT[cn(v)];return c?v+' ('+c+')':v});
 // ===== Chuẩn hóa Cấp 1 · VCD/SBDD: chỉ giữ danh sách dưới đây, người còn lại chuyển xuống Cấp 2 · BDD =====
 // (đổi danh sách tại đây; so khớp không phân biệt hoa/thường và dấu)
-const VCD_KEEP=['Bùi Thị Thủy Tiên','Phạm Trường Khánh','Nguyễn Thị Hồng Loan','Trần Thị Thùy An'];
+const VCD_KEEP={core:['Trần Thị Thùy An','Nguyễn Thị Hồng Loan'],other:['Bùi Thị Thủy Tiên','Phạm Trường Khánh','Trần Thị Thùy An','Nguyễn Thị Hồng Loan']};
+// Kênh Core: chỉ An và Loan là VCD; các kênh khác: 4 người trong 'other'. Người còn lại (kể cả SBDD) xuống BDD.
 (function(){
  const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),
-  KEEP=new Set(VCD_KEEP.map(sx)),bs=v=>String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,''),
-  isV=v=>/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v||''),LV={q3:3,q2:2,q1:1},
+  KC=new Set(VCD_KEEP.core.map(sx)),KO=new Set(VCD_KEEP.other.map(sx)),bs=v=>String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,''),
+  isV=v=>/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v||''),LV={q3:3,q2:2,q1:1},memo=new Map(),
   idOf=(q,lab)=>{let i=dic[q].indexOf(lab);if(i<0){i=dic[q].push(lab)-1;D.qt[q][i]=LV[q]}return i},
-  drop=dic.q3.map(v=>!isV(v)&&!KEEP.has(sx(bs(v))));
- const fix=x=>{const a=x[3];if(!drop[a])return;const lab=dic.q3[a],vl=dic.ch[x[0]]+' – Chưa phân cấp';
-  if(isV(dic.q2[x[4]]))x[4]=idOf('q2',lab);x[3]=idOf('q3',vl)};
- R.forEach(fix);A.forEach(fix);N.forEach(fix)})();
+  drop=(a,c)=>{const k=a*1000+c;let r=memo.get(k);if(r===undefined){const v=dic.q3[a];r=!isV(v)&&!(/core/i.test(dic.ch[c]||'')?KC:KO).has(sx(bs(v)));memo.set(k,r)}return r};
+ const fix=(x,isA)=>{const a=x[3];if(!drop(a,x[0]))return;const lab=dic.q3[a],vl=dic.ch[x[0]]+' – Chưa phân cấp';
+  if(isV(dic.q2[x[4]]))x[4]=idOf('q2',lab);x[3]=idOf('q3',vl);if(isA&&x[6]==3)x[6]=2};
+ R.forEach(x=>fix(x,0));A.forEach(x=>fix(x,1));N.forEach(x=>fix(x,0))})();
 // Bộ lọc Cấp 1 chỉ liệt kê đúng danh sách VCD_KEEP (ẩn mọi nhãn khác, kể cả '… – Chưa phân cấp')
-const q3ok=(()=>{const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),K=new Set(VCD_KEEP.map(sx));return v=>K.has(sx(String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,'')))})();
+const q3ok=(()=>{const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),K=new Set(VCD_KEEP.core.concat(VCD_KEEP.other).map(sx));return v=>K.has(sx(String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,'')))})();
 // Mục KHÔNG phải tên sản phẩm: chưa gán/chưa xác định và mã gói B1, B4, B5, B7… (đổi quy tắc tại đây)
 const SPX=t=>/^\(Chưa/i.test(t||'')||/^(gói\s*)?B\s?\d{1,2}(\s*[,\/&+\-–]\s*(gói\s*)?B?\s?\d{1,2})*$/i.test((t||'').trim()),spBad=dic.sp.map(SPX);
 function hideSp(m){const o={n:[],p:0};for(const [k,v] of [...m])if(SPX(k)){o.n.push(k);o.p+=v[0][0];m.delete(k)}return o}
@@ -214,7 +215,7 @@ function ov(){const T5=byKey(()=>0).get(0)||z5,c=q5(T5[0]),l=q5(T5[1]),y=q5(T5[2
  const S5=byKey(r=>r[10]),ci=q5((S5.get(0)||z5)[0]),cq=q5((S5.get(1)||z5)[0]);K1[0][4]=`Đã cấp <b>${fm(ci.p)}</b> · Chờ cấp <b>${fm(cq.p)}</b>`;K1[1][4]=`Đã cấp <b>${I(ci.n)}</b> · Chờ cấp <b>${I(cq.n)}</b>`;
  const sm=a=>a.reduce((x,y)=>x+y,0),lyN=FA.filter(i=>A[i][7]>=J-12&&A[i][7]<=LY).length,nn=sm(m.nw),nl=sm(ml.nw),ny=sm(my.nw);
  K1[5][3]='HĐ / active: <b>'+(m.o[0].a?(m.o[0].n/m.o[0].a).toLocaleString('vi-VN',{maximumFractionDigits:1}):'–')+'</b>';
- const KB=[['Nhân sự inforce',I(m.hc),cd(m.hc,ml.hc,'so '+lab(LM))+cd(m.hc,my.hc,'so '+lab(LY)),'VCD/SBDD <b>'+m.t[3]+'</b> · BDD <b>'+m.t[2]+'</b> · BDM <b>'+m.t[1]+'</b> · DSA/CTV <b>'+m.t[0]+'</b>'],
+ const KB=[['Nhân sự inforce',I(m.hc),cd(m.hc,ml.hc,'so '+lab(LM))+cd(m.hc,my.hc,'so '+lab(LY)),'VCD <b>'+m.t[3]+'</b> · BDD/SBDD <b>'+m.t[2]+'</b> · BDM <b>'+m.t[1]+'</b> · DSA/CTV <b>'+m.t[0]+'</b>'],
  ['Tuyển mới '+lab(focus),I(nn),cd(nn,nl,'so '+lab(LM))+cd(nn,ny,'so '+lab(LY)),'Lũy kế năm: <b>'+I(sm(m.yt))+'</b> '+ch(dp(sm(m.yt),lyN),'so cùng kỳ'),'BDD <b>'+m.nw[2]+'</b> · BDM <b>'+m.nw[1]+'</b> · DSA/CTV <b>'+m.nw[0]+'</b>'],K1[3],K1[4],K1[5]],
  card=k=>`<div class="k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="cs">${k[2]}</div>${k[4]?`<div class="sb">${k[4]}</div>`:''}<div class="ft">${k[3]}</div></div>`;
  $('#kp').innerHTML=[K1[0],K1[1],K1[2],K1[6]].map(card).join('');$('#kp2').innerHTML=KB.map(card).join('');
@@ -244,7 +245,7 @@ function pr(){const Kc=byKey(r=>(r[10]?'p':'i')+(r[9]?'O':'F')),sm5=ks=>[0,1,2,3
  const sm=byKey(r=>dic.q3[r[3]]);mixT($('#sb'),sm,12);
  const mt=byKey(r=>G(r)+'|'+dic.lb[r[1]]),sp=(k,i)=>k.split('|')[i],sums=(i)=>{const o={};mt.forEach((v,k)=>o[sp(k,i)]=(o[sp(k,i)]||0)+v[0][0]+v[2][0]);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>x[0])},rs=sums(0),cs=sums(1),mxv=Math.max(1,...[...mt.values()].map(v=>v[0][0]));
  $('#mxm').innerHTML='<table><thead><tr><th></th>'+cs.map(c=>'<th>'+c+'</th>').join('')+'<th>Tổng</th></tr></thead><tbody>'+rs.map(r=>{const rt=[0,cm=='mom'?1:2].map(i=>cs.reduce((s,c)=>s+((mt.get(r+'|'+c)||[[0],[0],[0]])[i][0]),0));return'<tr><td>'+r+'</td>'+cs.map(c=>{const v=mt.get(r+'|'+c);return v&&(v[0][0]||v[2][0])?`<td style="background:color-mix(in srgb,var(--ac2) ${Math.round(v[0][0]/mxv*55)}%,transparent)">${fm(v[0][0])}<br>${tc(dp(v[0][0],v[cm=='mom'?1:2][0]))}</td>`:'<td>–</td>'}).join('')+`<td><b>${fm(rt[0])}</b><br>${tc(dp(rt[0],rt[1]))}</td></tr>`}).join('')+'</tbody></table>'}
-function mp(){const m=mapa(focus,cut),ml=mapa(LM,cut),my=mapa(LY,cut),T=['VCD / SBDD','BDD','BDM','DSA / CTV'],ix=[3,2,1,0],s=a=>a.reduce((x,y)=>x+y,0),ly=(()=>{const o=Array(4).fill(0);FA.forEach(i=>{const a=A[i];if(a[7]>=J-12&&a[7]<=LY)o[a[6]]++});return o})();
+function mp(){const m=mapa(focus,cut),ml=mapa(LM,cut),my=mapa(LY,cut),T=['VCD','BDD / SBDD','BDM','DSA / CTV'],ix=[3,2,1,0],s=a=>a.reduce((x,y)=>x+y,0),ly=(()=>{const o=Array(4).fill(0);FA.forEach(i=>{const a=A[i];if(a[7]>=J-12&&a[7]<=LY)o[a[6]]++});return o})();
  const k=[['Inforce',I(m.hc),ch(dp(m.hc,ml.hc),'so '+lab(LM))+ch(dp(m.hc,my.hc),'so '+lab(LY))],['Tuyển mới '+lab(focus),I(s(m.nw)),ch(dp(s(m.nw),s(ml.nw)),'so '+lab(LM))+ch(dp(s(m.nw),s(my.nw)),'so '+lab(LY))],['Tuyển mới lũy kế năm',I(s(m.yt)),ch(dp(s(m.yt),s(ly)),'so cùng kỳ')],['Active',I(m.o[0].a),ch(dp(m.o[0].a,ml.o[0].a),'so '+lab(LM))]];
  $('#mk').innerHTML=k.map(x=>`<div class="k"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="cs">${x[2]}</div></div>`).join('');
  const xb=ml.t,xn=m.nw,xe=m.t,xt=xb.map((b,j)=>b+xn[j]-xe[j]),xl=[0,0,0,0];FA.forEach(i=>{const a=A[i];if(a[7]>=J-12&&a[7]<J)xl[a[6]]++});
@@ -258,14 +259,14 @@ function mp(){const m=mapa(focus,cut),ml=mapa(LM,cut),my=mapa(LY,cut),T=['VCD / 
   XS=[focus,LM,LY],all=XS.map(()=>[0,1,2].map(()=>new Set)),act=XS.map(()=>[0,1,2].map(()=>new Set)),fee=[0,1,2].map(()=>0);
   XS.forEach((X,p)=>FA.forEach(i=>{const a=A[i];if(!inB(a,X))return;for(let j=0;j<3;j++){const v=a[3+j];if(OK[j][v])all[p][j].add(v)}}));
   for(const r of FR){const p=XS.indexOf(r[6]);if(p<0||(cut<31&&r[7]>cut))continue;for(let j=0;j<3;j++){const v=r[3+j];if(OK[j][v]){act[p][j].add(v);all[p][j].add(v);if(!p)fee[j]+=r[8]}}}
-  const TN=['VCD / SBDD','BDD','BDM'],tc=(p,j)=>`<td>${I(act[p][j].size)}</td><td>${pt(act[p][j].size,all[p][j].size)}</td>`;
+  const TN=['VCD','BDD / SBDD','BDM'],tc=(p,j)=>`<td>${I(act[p][j].size)}</td><td>${pt(act[p][j].size,all[p][j].size)}</td>`;
   $('#tatd').textContent='Team = 1 quản lý cùng toàn bộ nhánh bên dưới · Team active = có ít nhất 1 đơn trong tháng · CM = '+lab(focus)+(cut<31?' (MTD đến ngày '+cut+')':'')+', LM = '+lab(LM)+', SMLY = '+lab(LY)+' · tỷ lệ = team active ÷ tổng team (team có ít nhất 1 nhân sự inforce hoặc có đơn) cùng kỳ · các cấp lồng nhau nên không cộng tổng';
   $('#tat').innerHTML=`<table><thead><tr><th rowspan="2">Cấp</th><th colspan="2">CM · ${lab(focus)}</th><th colspan="2">LM · ${lab(LM)}</th><th colspan="2">SMLY · ${lab(LY)}</th><th rowspan="2">Tổng team<br>(CM)</th><th rowspan="2">Phí / team active<br>(CM)</th></tr><tr><th>Team active</th><th>Tỷ lệ</th><th>Team active</th><th>Tỷ lệ</th><th>Team active</th><th>Tỷ lệ</th></tr></thead><tbody>${TN.map((n,j)=>`<tr><td>${n}</td>${tc(0,j)}${tc(1,j)}${tc(2,j)}<td>${I(all[0][j].size)}</td><td>${act[0][j].size?fm(fee[j]/act[0][j].size):'–'}</td></tr>`).join('')}</tbody></table>`}
  const C=['Overall','M1 (tháng đầu)','M2','M3','M4+'],r=o=>o.b?o.a/o.b*100:null,pa=o=>o.a?o.p/o.a:0;
  $('#t2').innerHTML=`<table><thead><tr><th></th><th>Inforce</th><th>Active</th><th>% active</th><th>vs ${lab(LM)}</th><th>vs ${lab(LY)}</th></tr></thead><tbody>${C.map((n,i)=>`<tr class="${i?'':'s'}"><td>${n}</td><td>${I(m.o[i].b)}</td><td>${I(m.o[i].a)}</td><td>${r(m.o[i])==null?'–':P(r(m.o[i]))}</td><td>${r(ml.o[i])==null||r(m.o[i])==null?'–':pc(r(m.o[i])-r(ml.o[i]))+' đ.%'}</td><td>${r(my.o[i])==null||r(m.o[i])==null?'–':pc(r(m.o[i])-r(my.o[i]))+' đ.%'}</td></tr>`).join('')}</tbody></table>`;
  $('#t3').innerHTML=`<table><thead><tr><th></th><th>Phí / active</th><th>vs ${lab(LM)}</th><th>vs ${lab(LY)}</th><th>HĐ / active</th></tr></thead><tbody>${C.map((n,i)=>`<tr class="${i?'':'s'}"><td>${n}</td><td>${m.o[i].a?fm(pa(m.o[i])):'–'}</td><td>${tc(dp(pa(m.o[i]),pa(ml.o[i])))}</td><td>${tc(dp(pa(m.o[i]),pa(my.o[i])))}</td><td>${m.o[i].a?(m.o[i].n/m.o[i].a).toLocaleString('vi-VN',{maximumFractionDigits:1}):'–'}</td></tr>`).join('')}</tbody></table>`;
  const tk=[...Array(12)].map((_,i)=>focus-11+i),mt=tk.map(x=>mapa(x,x==focus?cut:31));
- const ink=css('--ink'),TN=[['DSA / CTV',0,'#f59e0b'],['BDM',1,'#0f9b6c'],['BDD',2,'#1f4fd8'],['VCD / SBDD',3,'#8b5cf6']],
+ const ink=css('--ink'),TN=[['DSA / CTV',0,'#f59e0b'],['BDM',1,'#0f9b6c'],['BDD / SBDD',2,'#1f4fd8'],['VCD',3,'#8b5cf6']],
  SL={id:'sl',afterDatasetsDraw(c){const x=c.ctx;x.save();x.font='600 11px "Be Vietnam Pro",sans-serif';x.textAlign='center';x.textBaseline='middle';const tot=[],top=[];
   c.data.datasets.forEach((d,i)=>c.getDatasetMeta(i).data.forEach((b,j)=>{const v=d.data[j];if(v>0){tot[j]=(tot[j]||0)+v;top[j]=Math.min(top[j]??1e9,b.y);if(Math.abs(b.base-b.y)>15){x.fillStyle='#fff';x.fillText(v,b.x,(b.y+b.base)/2)}}}));
   x.font='700 12px "Be Vietnam Pro",sans-serif';x.fillStyle=ink;tot.forEach((v,j)=>{if(v)x.fillText(v,c.getDatasetMeta(0).data[j].x,top[j]-9)});x.restore()}};
@@ -273,11 +274,11 @@ function mp(){const m=mapa(focus,cut),ml=mapa(LM,cut),my=mapa(LY,cut),T=['VCD / 
  const CL=['Overall','M1','M2','M3','M4+'],cc=[css('--ink'),'#d4157f','#f59e0b','#8b5cf6','#1f4fd8'],lines=(ix,f,fmt)=>ix.map(j=>({label:CL[j],data:mt.map(x=>f(x.o[j])),borderColor:cc[j],backgroundColor:cc[j],borderWidth:j?1.8:3,pointRadius:j?0:2,tension:.15,spanGaps:true}));
  draw('c7',{type:'line',data:{labels:tk.map(lab),datasets:lines([0,1,2,3,4],o=>o.b?o.a/o.b*100:null)},options:{scales:{y:{ticks:{callback:v=>v+'%'}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+P(c.raw||0)}}}}});
  draw('c8',{type:'line',data:{labels:tk.map(lab),datasets:lines([0,1,4],o=>o.a?o.p/o.a:null)},options:{scales:{y:{ticks:{callback:fm}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fm(c.raw||0)}}}}});
- const TL=['DSA / CTV','BDM','BDD','VCD / SBDD'],acts=[...m.act].sort((a,b)=>b[1].p-a[1].p);
+ const TL=['DSA / CTV','BDM','BDD / SBDD','VCD'],acts=[...m.act].sort((a,b)=>b[1].p-a[1].p);
  $('#ta').innerHTML='<table><thead><tr><th>Đại lý</th><th>Kênh</th><th>Cấp</th><th>Phí</th><th>HĐ</th><th>Case size</th></tr></thead><tbody>'+acts.slice(0,15).map(([i,o])=>`<tr><td>${D.an[i]}</td><td>${D.chg[A[i][0]]||'Khác'}</td><td>${TL[A[i][6]]}</td><td>${fm(o.p)}</td><td>${I(o.n)}</td><td>${fm(o.p/o.n)}</td></tr>`).join('')+`</tbody></table><div class="nt">Top 15 chiếm ${P(acts.slice(0,15).reduce((s,x)=>s+x[1].p,0)/(acts.reduce((s,x)=>s+x[1].p,0)||1)*100)} phí của các đại lý active.</div>`;
  const grp=kf=>{const g=new Map,gt=(k)=>{let o=g.get(k);if(!o)g.set(k,o={b:0,a:0,p:0,n:0,nw:0});return o};m.base.forEach(i=>{const o=gt(kf(i));o.b++;const s=m.act.get(i);if(s){o.a++;o.p+=s.p;o.n+=s.n}});FA.forEach(i=>{if(A[i][7]==focus)gt(kf(i)).nw++});return g},gk=grp(i=>D.chg[A[i][0]]||'Khác'),gl=grp(i=>dic.q3[A[i][3]]),pr0=byKey(r=>dic.q3[r[3]]);
  $('#cg').innerHTML='<table><thead><tr><th>Kênh</th><th>Inforce</th><th>Active</th><th>% active</th><th>Phí / active</th><th>Tuyển mới</th></tr></thead><tbody>'+[...gk].sort((a,b)=>b[1].p-a[1].p).map(([k,o])=>`<tr><td>${k}</td><td>${I(o.b)}</td><td>${I(o.a)}</td><td>${o.b?P(o.a/o.b*100):'–'}</td><td>${o.a?fm(o.p/o.a):'–'}</td><td>${I(o.nw)}</td></tr>`).join('')+'</tbody></table>';
- $('#sc').innerHTML='<table><thead><tr><th>VCD / SBDD</th><th>Inforce</th><th>Active</th><th>% active</th><th>Phí / active</th><th>Phí (theo lúc bán)</th><th>Số HĐ</th><th>Case size</th><th>vs LM</th><th>vs LYSM</th></tr></thead><tbody>'+[...pr0].sort((a,b)=>b[1][0][0]-a[1][0][0]).slice(0,15).map(([k,v])=>{const o=gl.get(k)||{b:0,a:0,p:0};return`<tr><td>${k}</td><td>${I(o.b)}</td><td>${I(o.a)}</td><td>${o.b?P(o.a/o.b*100):'–'}</td><td>${o.a?fm(o.p/o.a):'–'}</td><td>${fm(v[0][0])}</td><td>${I(v[0][1])}</td><td>${v[0][1]?fm(v[0][0]/v[0][1]):'–'}</td><td>${tc(dp(v[0][0],v[1][0]))}</td><td>${tc(dp(v[0][0],v[2][0]))}</td></tr>`}).join('')+'</tbody></table>';
+ $('#sc').innerHTML='<table><thead><tr><th>VCD</th><th>Inforce</th><th>Active</th><th>% active</th><th>Phí / active</th><th>Phí (theo lúc bán)</th><th>Số HĐ</th><th>Case size</th><th>vs LM</th><th>vs LYSM</th></tr></thead><tbody>'+[...pr0].sort((a,b)=>b[1][0][0]-a[1][0][0]).slice(0,15).map(([k,v])=>{const o=gl.get(k)||{b:0,a:0,p:0};return`<tr><td>${k}</td><td>${I(o.b)}</td><td>${I(o.a)}</td><td>${o.b?P(o.a/o.b*100):'–'}</td><td>${o.a?fm(o.p/o.a):'–'}</td><td>${fm(v[0][0])}</td><td>${I(v[0][1])}</td><td>${v[0][1]?fm(v[0][0]/v[0][1]):'–'}</td><td>${tc(dp(v[0][0],v[1][0]))}</td><td>${tc(dp(v[0][0],v[2][0]))}</td></tr>`}).join('')+'</tbody></table>';
  const kk=byKey(ad=='lb'?r=>dic.lb[r[1]]:r=>dic.sp[r[2]]),hx4=ad=='sp'?hideSp(kk):null;let L=[...kk].filter(x=>x[1][0][0]>0).sort((a,b)=>b[1][0][0]-a[1][0][0]).slice(0,ad=='sp'?15:99);const cz=o=>o[1]?o[0]/o[1]:null,all=agg(focus,focus),al=agg(LM,LM),ay=agg(LY,LY),rw=(n,a,b,c,s)=>`<tr class="${s||''}"><td>${n}</td><td>${fm(a.p)}</td><td>${I(a.n)}</td><td>${a.n?fm(a.p/a.n):'–'}</td><td>${tc(dp(a.p/a.n,b.p/b.n))}</td><td>${tc(dp(a.p/a.n,c.p/c.n))}</td></tr>`,ob=o=>({p:o[0],n:o[1]});
  $('#t4').innerHTML=`<table><thead><tr><th></th><th>Phí ${lab(focus)}</th><th>Số HĐ</th><th>Case size</th><th>vs ${lab(LM)}</th><th>vs ${lab(LY)}</th></tr></thead><tbody>${rw('Overall',all,al,ay,'s')}${L.map(([n,o])=>rw(n,ob(o[0]),ob(o[1]),ob(o[2]))).join('')}</tbody></table>`;if(hx4)$('#t4').insertAdjacentHTML('beforeend',spNote(hx4))}
 function rn(){const m=ren(),ys=[...m.keys()].filter(y=>y<=AY).sort((a,b)=>a-b),r=o=>o&&o.dn?o.kn/o.dn*100:null,q=o=>o&&o.dp?o.kp/o.dp*100:null,mt=ys.filter(mature),f=mature(focus)&&m.get(focus)?focus:mt[mt.length-1],o=m.get(f)||{dn:0,kn:0,dp:0,kp:0};
