@@ -85,6 +85,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 
 <section class="tab" id="mp"><div class="kpis" id="mk"></div>
 <div class="c"><h3>Active Manpower theo cấp</h3><div class="d" id="tamd"></div><div class="tw" id="tam"></div></div>
+<div class="c"><h3>Active Team theo cấp</h3><div class="d" id="tatd"></div><div class="tw" id="tat"></div></div>
 <div class="g75"><div class="c"><h3>M · Manpower — cơ cấu &amp; tuyển dụng</h3><div class="d">Inforce đầu kỳ + tuyển mới − chấm dứt = inforce cuối kỳ · so sánh tuyển mới với tháng trước, lũy kế năm và năm trước</div><div class="tw" id="t1"></div></div>
 <div class="c"><h3>Tuyển mới theo cấp · 12 tháng</h3><div class="d">Mỗi cột gồm BDD, BDM, DSA / CTV (VCD / SBDD nếu có) · số trên đầu cột là tổng</div><div class="cv"><canvas id="c3"></canvas></div></div></div>
 <div class="g3"><div class="c"><h3>A · Active ratio theo thâm niên</h3><div class="d">Active = có ít nhất 1 đơn trong tháng · M1 = tháng đầu tiên</div><div class="tw" id="t2"></div></div>
@@ -107,7 +108,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <li>Online = đơn trong App; Offline = đơn ngoài App và SME. VCD/SBDD, BDD, BDM là quản lý tại thời điểm bán (đơn cấp tay: cây hiện tại).</li>
 <li>Inforce = đại lý không bị khóa/nghỉ/xóa/từ chối và đã được tuyển tới kỳ đó. Active = có ≥1 đơn trong tháng. Thâm niên: M1 là tháng tạo mã, M4+ từ tháng thứ 4. Bộ lọc sản phẩm chỉ tác động lên production; số người theo bộ lọc kênh và quản lý.</li>
 <li>Tái tục: gộp theo hợp đồng + người được BH, tính theo tháng hết hạn; bỏ qua tháng chưa tới hạn.</li>
-<li>Manpower: inforce đầu kỳ = inforce cuối tháng trước; chấm dứt = đầu kỳ + tuyển mới − inforce cuối kỳ. Active Manpower: CM = tháng báo cáo, LM = tháng trước, SMLY = cùng tháng năm trước (MTD cùng số ngày); tỷ lệ = active ÷ inforce cùng kỳ.</li>
+<li>Manpower: inforce đầu kỳ = inforce cuối tháng trước; chấm dứt = đầu kỳ + tuyển mới − inforce cuối kỳ. Active Team: team = quản lý + toàn bộ nhánh bên dưới, active = nhánh có ≥1 đơn trong tháng (CM/LM/SMLY như Active Manpower). Active Manpower: CM = tháng báo cáo, LM = tháng trước, SMLY = cùng tháng năm trước (MTD cùng số ngày); tỷ lệ = active ÷ inforce cùng kỳ.</li>
 <li>Tên sản phẩm: các mục chưa gán tên và các mã gói (B1, B4, B5, B7…) không phải sản phẩm nên bị ẩn khỏi bộ lọc và các bảng theo tên sản phẩm; phí của chúng không được cộng vào sản phẩm nào khác (vẫn nằm trong tổng toàn công ty).</li></ul></details></div>
 <script>
 const D=/*DATA*/,dic=D.dic,R=D.R,N=D.N,A=D.A,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -119,6 +120,20 @@ dic.st=['Đã cấp','Chờ cấp (đã thanh toán)'];
 // Gắn chức danh vào nhãn bộ lọc Cấp 1/2/3: 'Tên (Chức danh)' (bảng tên->chức danh lấy từ Excel phân cấp, nạp lúc build)
 const TT=/*TITLES*/{};const cn=v=>String(v).replace(/\s+/g,' ').trim().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
 for(const q of['q3','q2','q1'])dic[q]=dic[q].map(v=>{if(/\)\s*$/.test(v)||/Chưa|Ban điều hành/.test(v))return v;const c=TT[cn(v)];return c?v+' ('+c+')':v});
+// ===== Chuẩn hóa Cấp 1 · VCD/SBDD: chỉ giữ danh sách dưới đây, người còn lại chuyển xuống Cấp 2 · BDD =====
+// (đổi danh sách tại đây; so khớp không phân biệt hoa/thường và dấu)
+const VCD_KEEP=['Bùi Thị Thủy Tiên','Phạm Trường Khánh','Nguyễn Thị Hồng Loan','Trần Thị Thùy An'];
+(function(){
+ const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),
+  KEEP=new Set(VCD_KEEP.map(sx)),bs=v=>String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,''),
+  isV=v=>/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v||''),LV={q3:3,q2:2,q1:1},
+  idOf=(q,lab)=>{let i=dic[q].indexOf(lab);if(i<0){i=dic[q].push(lab)-1;D.qt[q][i]=LV[q]}return i},
+  drop=dic.q3.map(v=>!isV(v)&&!KEEP.has(sx(bs(v))));
+ const fix=x=>{const a=x[3];if(!drop[a])return;const lab=dic.q3[a],vl=dic.ch[x[0]]+' – Chưa phân cấp';
+  if(isV(dic.q2[x[4]]))x[4]=idOf('q2',lab);x[3]=idOf('q3',vl)};
+ R.forEach(fix);A.forEach(fix);N.forEach(fix)})();
+// Bộ lọc Cấp 1 chỉ liệt kê đúng danh sách VCD_KEEP (ẩn mọi nhãn khác, kể cả '… – Chưa phân cấp')
+const q3ok=(()=>{const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),K=new Set(VCD_KEEP.map(sx));return v=>K.has(sx(String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,'')))})();
 // Mục KHÔNG phải tên sản phẩm: chưa gán/chưa xác định và mã gói B1, B4, B5, B7… (đổi quy tắc tại đây)
 const SPX=t=>/^\(Chưa/i.test(t||'')||/^(gói\s*)?B\s?\d{1,2}(\s*[,\/&+\-–]\s*(gói\s*)?B?\s?\d{1,2})*$/i.test((t||'').trim()),spBad=dic.sp.map(SPX);
 function hideSp(m){const o={n:[],p:0};for(const [k,v] of [...m])if(SPX(k)){o.n.push(k);o.p+=v[0][0];m.delete(k)}return o}
@@ -127,7 +142,7 @@ const pass=x=>K.every(k=>!F[k].size||k=='st'&&x.length<11||F[k].has(x[IX[k]])),p
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),months=[...new Set(R.map(r=>r[6]))].sort((a,b)=>b-a);
 function opts0(k){const m=new Map,u=UP[k],i=IX[k],y0=Math.floor(focus/12)*12,ok=x=>x[6]>=y0&&x[6]<y0+12&&u.every(j=>!F[j].size||F[j].has(x[IX[j]]));
  for(const x of R)if(ok(x))m.set(x[i],(m.get(x[i])||0)+cw(x));if(i<6&&i!=1&&i!=2)for(const a of A)if(a[9]&&u.every(j=>j=='st'||!F[j].size||F[j].has(a[IX[j]]))&&!m.has(a[i]))m.set(a[i],0);
- if(k=='sp')for(const v of [...m.keys()])if(spBad[v])m.delete(v);const lv={q3:3,q2:2,q1:1}[k];if(lv)for(const v of [...m.keys()])if(/^\(Chưa/.test(dic[k][v])||D.qt[k][v]>=0&&D.qt[k][v]!=lv)m.delete(v);
+ if(k=='sp')for(const v of [...m.keys()])if(spBad[v])m.delete(v);const lv={q3:3,q2:2,q1:1}[k];if(lv)for(const v of [...m.keys()])if(/^\(Chưa/.test(dic[k][v])||D.qt[k][v]>=0&&D.qt[k][v]!=lv)m.delete(v);if(lv)for(const[v,w]of[...m])if(!w)m.delete(v);if(k=='q3')for(const v of[...m.keys()])if(!q3ok(dic.q3[v]))m.delete(v);
  const L=[...m].map(([v,w])=>({v,t:dic[k][v],w})),z=o=>/^\(Chưa/.test(o.t);L.sort((a,b)=>z(a)-z(b)||!a.w-!b.w||b.w-a.w);
  if(k!='ch')return L;const g={};L.forEach(o=>(g[D.chg[o.v]||'Khác']=g[D.chg[o.v]||'Khác']||[]).push(o));
  return Object.entries(g).sort((a,b)=>b[1].reduce((s,o)=>s+o.w,0)-a[1].reduce((s,o)=>s+o.w,0)).flatMap(([n,l])=>{const w=l.reduce((s,o)=>s+o.w,0);return l.length>1?[{g:n,ids:l.map(o=>o.v),t:n,w},...l.map(o=>({...o,c:1}))]:[{...l[0],t:n+(l[0].t!=n?' · '+l[0].t:''),w}]})}
@@ -239,6 +254,13 @@ function mp(){const m=mapa(focus,cut),ml=mapa(LM,cut),my=mapa(LY,cut),T=['VCD / 
  const xa=q=>{const o=[0,0,0,0];for(const i of q.act.keys())o[A[i][6]]++;return o},ac0=xa(m),ac1=xa(ml),ac2=xa(my),pt=(a,b)=>b?P(a/b*100):'–',cell=(a,b)=>`<td>${I(a)}</td><td>${pt(a,b)}</td>`;
  $('#tamd').textContent='Active = có ít nhất 1 đơn trong tháng · CM = '+lab(focus)+(cut<31?' (MTD đến ngày '+cut+')':'')+', LM = '+lab(LM)+', SMLY = '+lab(LY)+' · tỷ lệ = active ÷ inforce cùng kỳ';
  $('#tam').innerHTML=`<table><thead><tr><th rowspan="2">Cấp</th><th colspan="2">CM · ${lab(focus)}</th><th colspan="2">LM · ${lab(LM)}</th><th colspan="2">SMLY · ${lab(LY)}</th><th rowspan="2">Inforce<br>(CM)</th></tr><tr><th>Active</th><th>Tỷ lệ</th><th>Active</th><th>Tỷ lệ</th><th>Active</th><th>Tỷ lệ</th></tr></thead><tbody>${ix.map((j,i)=>`<tr><td>${T[i]}</td>${cell(ac0[j],m.t[j])}${cell(ac1[j],ml.t[j])}${cell(ac2[j],my.t[j])}<td>${I(m.t[j])}</td></tr>`).join('')}<tr class="s t"><td>Tổng</td>${cell(sb(ac0),m.hc)}${cell(sb(ac1),ml.hc)}${cell(sb(ac2),my.hc)}<td>${I(m.hc)}</td></tr></tbody></table>`;
+ {const isVL=v=>/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v||''),OK=[3,4,5].map((c,j)=>dic[['q3','q2','q1'][j]].map(v=>!isVL(v)&&(j||q3ok(v)))),
+  XS=[focus,LM,LY],all=XS.map(()=>[0,1,2].map(()=>new Set)),act=XS.map(()=>[0,1,2].map(()=>new Set)),fee=[0,1,2].map(()=>0);
+  XS.forEach((X,p)=>FA.forEach(i=>{const a=A[i];if(!inB(a,X))return;for(let j=0;j<3;j++){const v=a[3+j];if(OK[j][v])all[p][j].add(v)}}));
+  for(const r of FR){const p=XS.indexOf(r[6]);if(p<0||(cut<31&&r[7]>cut))continue;for(let j=0;j<3;j++){const v=r[3+j];if(OK[j][v]){act[p][j].add(v);all[p][j].add(v);if(!p)fee[j]+=r[8]}}}
+  const TN=['VCD / SBDD','BDD','BDM'],tc=(p,j)=>`<td>${I(act[p][j].size)}</td><td>${pt(act[p][j].size,all[p][j].size)}</td>`;
+  $('#tatd').textContent='Team = 1 quản lý cùng toàn bộ nhánh bên dưới · Team active = có ít nhất 1 đơn trong tháng · CM = '+lab(focus)+(cut<31?' (MTD đến ngày '+cut+')':'')+', LM = '+lab(LM)+', SMLY = '+lab(LY)+' · tỷ lệ = team active ÷ tổng team (team có ít nhất 1 nhân sự inforce hoặc có đơn) cùng kỳ · các cấp lồng nhau nên không cộng tổng';
+  $('#tat').innerHTML=`<table><thead><tr><th rowspan="2">Cấp</th><th colspan="2">CM · ${lab(focus)}</th><th colspan="2">LM · ${lab(LM)}</th><th colspan="2">SMLY · ${lab(LY)}</th><th rowspan="2">Tổng team<br>(CM)</th><th rowspan="2">Phí / team active<br>(CM)</th></tr><tr><th>Team active</th><th>Tỷ lệ</th><th>Team active</th><th>Tỷ lệ</th><th>Team active</th><th>Tỷ lệ</th></tr></thead><tbody>${TN.map((n,j)=>`<tr><td>${n}</td>${tc(0,j)}${tc(1,j)}${tc(2,j)}<td>${I(all[0][j].size)}</td><td>${act[0][j].size?fm(fee[j]/act[0][j].size):'–'}</td></tr>`).join('')}</tbody></table>`}
  const C=['Overall','M1 (tháng đầu)','M2','M3','M4+'],r=o=>o.b?o.a/o.b*100:null,pa=o=>o.a?o.p/o.a:0;
  $('#t2').innerHTML=`<table><thead><tr><th></th><th>Inforce</th><th>Active</th><th>% active</th><th>vs ${lab(LM)}</th><th>vs ${lab(LY)}</th></tr></thead><tbody>${C.map((n,i)=>`<tr class="${i?'':'s'}"><td>${n}</td><td>${I(m.o[i].b)}</td><td>${I(m.o[i].a)}</td><td>${r(m.o[i])==null?'–':P(r(m.o[i]))}</td><td>${r(ml.o[i])==null||r(m.o[i])==null?'–':pc(r(m.o[i])-r(ml.o[i]))+' đ.%'}</td><td>${r(my.o[i])==null||r(m.o[i])==null?'–':pc(r(m.o[i])-r(my.o[i]))+' đ.%'}</td></tr>`).join('')}</tbody></table>`;
  $('#t3').innerHTML=`<table><thead><tr><th></th><th>Phí / active</th><th>vs ${lab(LM)}</th><th>vs ${lab(LY)}</th><th>HĐ / active</th></tr></thead><tbody>${C.map((n,i)=>`<tr class="${i?'':'s'}"><td>${n}</td><td>${m.o[i].a?fm(pa(m.o[i])):'–'}</td><td>${tc(dp(pa(m.o[i]),pa(ml.o[i])))}</td><td>${tc(dp(pa(m.o[i]),pa(my.o[i])))}</td><td>${m.o[i].a?(m.o[i].n/m.o[i].a).toLocaleString('vi-VN',{maximumFractionDigits:1}):'–'}</td></tr>`).join('')}</tbody></table>`;
