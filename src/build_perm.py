@@ -2,7 +2,7 @@
 Cấp 1/2/3 chỉ giải mã được dữ liệu team của mình (người đó nằm trong chuỗi Cấp 1/2/3 của dòng dữ liệu).
 Tài khoản 'admin' (Ban lãnh đạo) xem toàn bộ.
 Chạy: python src/build_perm.py [nhanvien_phancap.xlsx]      (đọc build/data.js do update_delta.py tạo)
-Ra:   dist/affina_dashboard.html (+ index.html)  và  dist/d/*.bin   -> đưa CẢ HAI lên hosting
+Ra:   dist/index.html  và  dist/d_<mã>.pack (gộp mọi gói)   -> đưa index.html + d_*.pack (2 file) lên hosting
       credentials/users.json (mật khẩu, GIỮ KÍN, không đưa lên web)  và  credentials/danh_sach_tai_khoan.xlsx"""
 import json,os,re,sys,gzip,base64,hashlib,secrets,io,shutil,unicodedata as U,collections as C
 import pandas as pd
@@ -25,7 +25,7 @@ def key(v):
     return v
 def norm_id(s):
     s=str(s).strip();return s.lstrip('0') if s.isdigit() else s.lower()
-def fname(uid):return hashlib.sha256(('affina:'+norm_id(uid)).encode()).hexdigest()[:24]+'.bin'
+def fname(uid):return hashlib.sha256(('affina:'+norm_id(uid)).encode()).hexdigest()[:24]
 dic=full['dic'];R=full['R'];N=full['N'];A=full['A'];AN=full['an'];QT=full['qt']
 LAB={q:[key(v) for v in dic[q]] for q in('q3','q2','q1')}
 # chỉ mục ngược: khóa tên -> các dòng / đại lý có người đó trong chuỗi Cấp 1/2/3
@@ -82,12 +82,12 @@ def blob(D2,pw):
     salt,iv=os.urandom(16),os.urandom(12)
     k=PBKDF2HMAC(algorithm=hashes.SHA256(),length=32,salt=salt,iterations=ITER).derive(pw.encode())
     return salt+iv+AESGCM(k).encrypt(iv,gzip.compress(json.dumps(D2,ensure_ascii=False,separators=(',',':')).encode(),9),None)
-shutil.rmtree('dist/d',ignore_errors=True);os.makedirs('dist/d')
+BL={}   # tên-băm -> gói đã mã hóa; cuối cùng gộp thành 1 file d_<mã>.pack (ít file, dễ up GitHub)
 rows_out=[];skipped=[];sizes=[]
 # admin: toàn bộ
 pw=get_pw('admin',name='Ban lãnh đạo',role='Toàn công ty')
 D2=dict(full);D2['scope']=dict(t='Toàn công ty')
-open('dist/d/'+fname('admin'),'wb').write(blob(D2,pw));rows_out.append(['admin','Ban lãnh đạo','Toàn công ty','','',pw,len(R),'Xem toàn bộ'])
+BL[fname('admin')]=blob(D2,pw);rows_out.append(['admin','Ban lãnh đạo','Toàn công ty','','',pw,len(R),'Xem toàn bộ'])
 for p in people:
     k=key(p['name'])
     rs,as_,ns=IR.get(k,set()),IA.get(k,set()),IN.get(k,set())
@@ -96,12 +96,21 @@ for p in people:
     title=f"{p['name']} ({p['title']})"
     D2=scoped(rs,as_,ns,title)
     pw=get_pw(p['id'],name=p['name'],role=p['role'])
-    b=blob(D2,pw);open('dist/d/'+fname(p['id']),'wb').write(b);sizes.append(len(b))
+    b=blob(D2,pw);BL[fname(p['id'])]=b;sizes.append(len(b))
     rows_out.append([p['code'],p['name'],p['role'],p['title'],p['ch'],pw,len(rs),('Trùng tên với '+str(len(byk[k])-1)+' người khác cùng cấp/khác cấp: dữ liệu có thể gộp' if dup else '')])
 valid={'admin'}|{p['id'] for p in people if p not in skipped}
 cred={k:v for k,v in cred.items() if k in valid}                 # người rời đi/mất quyền: bỏ khỏi danh sách (mật khẩu cũ vô hiệu)
 json.dump(cred,open(CP,'w'),ensure_ascii=False,indent=1)
 pd.DataFrame(rows_out,columns=['Mã nhân sự (đăng nhập)','Họ tên','Vai trò','Chức danh','Kênh','Mật khẩu','Số dòng dữ liệu','Ghi chú']).to_excel('credentials/danh_sach_tai_khoan.xlsx',index=False)
+# ---------- gộp tất cả gói vào 1 file pack (xáo thứ tự), mục lục nhúng trong index.html ----------
+import glob,time
+names=list(BL);secrets.SystemRandom().shuffle(names);IDX={};off=0;buf=io.BytesIO()
+for n in names:IDX[n]=[off,len(BL[n])];buf.write(BL[n]);off+=len(BL[n])
+PACK='d_%s.pack'%time.strftime('%Y%m%d%H%M%S')
+old=sorted(glob.glob('dist/d_*.pack'),key=os.path.getmtime)
+for f in old[:-1]:os.remove(f)                     # giữ lại 1 bản trước để người đang mở trang cũ không bị lỗi
+shutil.rmtree('dist/d',ignore_errors=True)
+open('dist/'+PACK,'wb').write(buf.getvalue())
 # ---------- trang đăng nhập (shell, không chứa dữ liệu) ----------
 tpl=open('src/template.html',encoding='utf-8').read().replace('/*TITLES*/{}',open('src/titles.json',encoding='utf-8').read(),1)
 s0=tpl.index('<script>\nconst D=');body=tpl[s0+len('<script>\n'):tpl.index('</script></body>')]
@@ -127,8 +136,9 @@ html='''<div id="lg"><div class="lc" id="lcd"><img src="%s" alt="Affina"><h2>Đ�
 js='''const ITER=%d;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const nid=s=>{s=String(s).trim();return /^\\d+$/.test(s)?s.replace(/^0+/,''):s.toLowerCase()};
-async function fn(id){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('affina:'+nid(id)));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)+'.bin'}
-async function unlock(id,pw){const r=await fetch('d/'+await fn(id),{cache:'no-store'});if(!r.ok)throw new Error('nf');const u=new Uint8Array(await r.arrayBuffer()),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:ITER,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28));return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+const IDX=%s,PACK=%s;
+async function fn(id){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('affina:'+nid(id)));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24)}
+async function unlock(id,pw){const e=IDX[await fn(id)];if(!e)throw new Error('nf');const r=await fetch(PACK,{headers:{Range:'bytes='+e[0]+'-'+(e[0]+e[1]-1)},cache:'no-store'});if(!r.ok)throw new Error('nf');let u=new Uint8Array(await r.arrayBuffer());if(u.length!=e[1])u=u.slice(e[0],e[0]+e[1]);const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:ITER,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28));return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 const $l=s=>document.querySelector(s);let busy=0;
 async function tryLogin(id,pw,auto){if(busy||!id||!pw)return;busy=1;if(!auto){$l('#go').textContent='Đang kiểm tra…';$l('#er').textContent=''}
  try{const D=await unlock(id,pw);try{sessionStorage.setItem('af_u',id);sessionStorage.setItem('af_k',pw)}catch(e){}$l('#lg').remove();$l('#app').style.display='block';
@@ -139,7 +149,7 @@ $l('#uid').oninput=chk;$l('#pw').oninput=chk;
 const ent=e=>{if(e.key=='Enter')tryLogin($l('#uid').value,$l('#pw').value)};$l('#pw').onkeydown=ent;$l('#uid').onkeydown=ent;$l('#go').onclick=()=>tryLogin($l('#uid').value,$l('#pw').value);
 $l('#eye').onclick=()=>{const p=$l('#pw');p.type=p.type=='password'?'text':'password';$l('#ey').style.opacity=p.type=='text'?.55:1};
 try{const u=sessionStorage.getItem('af_u'),k=sessionStorage.getItem('af_k');if(u&&k)tryLogin(u,k,1)}catch(e){}
-'''%ITER
+'''%(ITER,json.dumps(IDX,separators=(',',':')),json.dumps(PACK))
 pre=tpl[:s0].replace('</style>',css+'</style>',1).replace('<body><div class="w">','<body>'+html+'<div id="app" style="display:none"><div class="w">',1)
 out=pre+'<script>\nfunction boot(D){'+body+'}\n'+js+'</script></div></body></html>'
 open('dist/affina_dashboard.html','w',encoding='utf-8').write(out);shutil.copy('dist/affina_dashboard.html','dist/index.html')
