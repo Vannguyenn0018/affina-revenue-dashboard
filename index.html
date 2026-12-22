@@ -333,6 +333,26 @@ const VCD_KEEP={core:['Trần Thị Thùy An','Nguyễn Thị Hồng Loan'],othe
  R.forEach(x=>fix(x,0));A.forEach(x=>fix(x,1));N.forEach(x=>fix(x,0))})();
 // Bộ lọc Cấp 1 chỉ liệt kê đúng danh sách VCD_KEEP (ẩn mọi nhãn khác, kể cả '… – Chưa phân cấp')
 const q3ok=(()=>{const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim(),K=new Set(VCD_KEEP.core.concat(VCD_KEEP.other).map(sx));return v=>K.has(sx(String(v).replace(/\s*\([^()]*\)(\s*·\d+)?\s*$/,'')))})();
+// ===== Mỗi người chỉ nằm ở MỘT cấp duy nhất =====
+// Dữ liệu gốc lấp ô cấp còn thiếu bằng người ở cấp lân cận nên một người có thể hiện ở 2-3 cấp. Khối này trả mỗi người về đúng cấp của họ:
+//  - người trong VCD_KEEP = Cấp 1; còn lại theo chức danh (LV_TT); chức danh không xác định thì lấy cấp cao nhất đang xuất hiện (Cấp 2 trước Cấp 3)
+//  - ô bị trống thành '… – Chưa phân cấp' (tự ẩn khỏi bộ lọc), phí và số HĐ của dòng không đổi
+// Tab hoa hồng (hhCalc) vẫn tính theo cây gốc, lưu ở x.q0 = [Cấp 3, Cấp 2, Cấp 1].
+const LV_TT={2:['HEAD','GDPTKD','GDPTKD - HOBD','CD','SED','CẤP 1','BDD','SBDD','GĐKD CC','SD','MANAGER','CẤP 2','RMD','QUẢN LÝ TEAMLEAD'],1:['BDM','QLKD','QLKD CC','SM','TEAMLEAD','RMM','CẤP 3']};
+(function(){
+ const QS=[null,'q1','q2','q3'],CI=[0,5,4,3],isV=v=>!v||/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v),TL={},
+  key=v=>String(v).normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase(),
+  idOf=(l,lab)=>{const q=QS[l];let i=dic[q].indexOf(lab);if(i<0){i=dic[q].push(lab)-1;D.qt[q][i]=l}return i};
+ for(const l in LV_TT)LV_TT[l].forEach(t=>{TL[t]=+l});
+ const ABC=dic.ch.indexOf('ABBank'),rows=[R,N,A].flat().filter(x=>x[0]!==ABC),seen=new Map(),memo=new Map(); // nhãn ABBank là chi nhánh, không phải người
+ rows.forEach(x=>{for(let l=1;l<3;l++){const k=key(dic[QS[l]][x[CI[l]]]);if((seen.get(k)||0)<l)seen.set(k,l)}});
+ const lvOf=v=>{let l=memo.get(v);if(l===undefined){const t=/\(([^()]*)\)(?:\s*·\d+)?\s*$/.exec(v);l=q3ok(v)?3:t&&TL[t[1].trim().toUpperCase()]||seen.get(key(v))||2;memo.set(v,l)}return l};
+ R.forEach(x=>{x.q0=[x[5],x[4],x[3]]});
+ rows.forEach(x=>{const cur=[0,1,2,3].map(l=>l?dic[QS[l]][x[CI[l]]]:null),ppl=cur.filter(v=>v&&!isV(v));
+  for(let l=1;l<4;l++){if(!isV(cur[l])&&lvOf(cur[l])===l)continue;
+   const v=l<3?ppl.find(p=>lvOf(p)===l):null; // Cấp 1 theo từng kênh đã chốt ở khối VCD_KEEP, không gán lại
+   if(v)x[CI[l]]=idOf(l,v);else if(!isV(cur[l]))x[CI[l]]=idOf(l,dic.ch[x[0]]+' – Chưa phân cấp')}});
+})();
 // Mục KHÔNG phải tên sản phẩm: chưa gán/chưa xác định và mã gói B1, B4, B5, B7… (đổi quy tắc tại đây)
 const SPX=t=>/^\(Chưa/i.test(t||'')||/^(gói\s*)?B\s?\d{1,2}(\s*[,\/&+\-–]\s*(gói\s*)?B?\s?\d{1,2})*$/i.test((t||'').trim()),spBad=dic.sp.map(SPX);
 function hideSp(m){const o={n:[],p:0};for(const [k,v] of [...m])if(SPX(k)){o.n.push(k);o.p+=v[0][0];m.delete(k)}return o}
@@ -504,7 +524,7 @@ function hhCalc(m){
  let sum=0,skip=0;
  FR.forEach(r=>{if(r[6]!=m||r[7]>cut||!H.ch.includes(dic.ch[r[0]]))return;const phi=r[8],sp=dic.sp[r[2]],ru=P[sp];
   if(!ru){skip+=phi;sk[sp]=(sk[sp]||0)+phi;return}
-  sum+=phi;const sn=r[12]>=0?AN[r[12]]:null,tr=r[12]>=0?A[r[12]][6]:0,ch=[null,dic.q1[r[5]],dic.q2[r[4]],dic.q3[r[3]]];
+  sum+=phi;const sn=r[12]>=0?AN[r[12]]:null,tr=r[12]>=0?A[r[12]][6]:0,ch=[null,dic.q1[r.q0[0]],dic.q2[r.q0[1]],dic.q3[r.q0[2]]];
   if(sn){const p=get(sn,tr);p.own+=phi;p.spb+=phi*(r[11]?ru[1]:ru[0])}
   if(ru[3]=='G2'){for(let l=1;l<=3;l++){const ov=H.ov[l];if(ok(ch[l]))get(ch[l],l).g2+=phi*ov;else if(sn&&tr>=l)get(sn,tr).g2+=phi*ov}}
   else{const g=phi*ru[2];for(let l=1;l<=3;l++)if(ok(ch[l]))get(ch[l],l).g1+=g;if(ok(ch[2])&&ok(ch[1])){const b=get(ch[2],2).bm,k=nk(ch[1]).toLowerCase();b[k]=(b[k]||0)+g}}});
