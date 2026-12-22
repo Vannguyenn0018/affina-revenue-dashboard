@@ -145,6 +145,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 #td .aw .mdl{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;margin-bottom:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf))}#td .aw .mdl svg{width:23px;height:23px}
 #td .aw h4{margin:0 0 6px;font-size:17px;line-height:1.35;font-weight:700}#td .aw p{margin:0 0 14px;font-size:14px;color:var(--mu);line-height:1.6}
 #td .aw .so{margin-bottom:14px;font-size:12.5px;color:var(--mu)}
+#td .aw .dt{align-self:flex-start;margin-bottom:12px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf))}
 #td .aw details{margin-top:auto;padding-top:12px;border-top:1px solid var(--ln)}#td .aw summary{list-style:none;color:var(--ac);font-size:13.5px}#td .aw summary::-webkit-details-marker{display:none}#td .aw summary::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}#td .aw details[open] summary::after{transform:translateY(1px) rotate(225deg)}
 #td .aw details ul{margin:12px 0 0;padding-left:18px;display:grid;gap:5px;color:var(--ink);font-size:13.5px}#td .aw td{color:var(--ink)}
 @media(max-width:1000px){#td .ct-aws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){#td .ct-cts,#td .ct-aws{grid-template-columns:minmax(0,1fr);gap:14px}#td .ct-cc{padding:22px;border-radius:20px}#td .ct-cc h4{font-size:21px}#td .ct-cc p{font-size:14px}#td .ct-cc>svg{width:110px;height:110px}}
@@ -282,6 +283,8 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <div class="ct-p" id="ct-p-st">
  <div class="ct-sth"><h3>Chương trình thi đua</h3><span id="ct-csn"></span></div>
  <div class="ct-cts" id="ct-cs"></div>
+ <div id="ct-spw"><div class="ct-sth"><h3 id="ct-sph"></h3><span>Theo chính sách thu nhập mới, không phải chương trình thi đua</span></div>
+ <div class="ct-aws" id="ct-sp" style="margin-bottom:34px"></div></div>
  <div class="ct-sth"><h3>Đã trao thưởng</h3><span>Kết quả các thi đua đã chốt</span></div>
  <div class="ct-aws" id="ct-dcw"></div>
 </div>
@@ -921,7 +924,11 @@ const CT_CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function ctNgan(){const L=(CTM||{}).dangdien||[],on=ctLive(),all=[...on,...L.filter(x=>!on.includes(x))];
  $('#ct-csn').textContent=on.length?on.length+' chương trình đang diễn ra':all.length?'Hiện không có chương trình nào đang diễn ra':'';
  $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${ctRec(x.nhan)?' rec':''}${on.includes(x)?' live':''}">${ctRec(x.nhan)?CT_PPL:CT_CUP}<small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
- ctDc()}
+ ctSp();ctDc()}
+// Chính sách thưởng mới (CTM.chinhsach = {tu:'YYYY-MM-DD', the:[{doituong,tieude,noidung,nguon}]}); không có thì ẩn cả khối
+function ctSp(){const c=(CTM||{}).chinhsach,L=(c||{}).the||[];$('#ct-spw').style.display=L.length?'':'none';if(!L.length)return;
+ const d=c.tu.split('-').reverse().join('/');$('#ct-sph').textContent=(new Date(c.tu+'T00:00:00')>new Date()?'Thưởng mới từ ':'Đang áp dụng từ ')+d;
+ $('#ct-sp').innerHTML=L.map(x=>`<div class="aw"><span class="dt">${ctE(x.doituong)}</span><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><div class="so">${ctE(x.nguon)}</div></div>`).join('')}
 // ---------- Bảng xếp hạng nhanh theo ngày, tuần, tháng (nằm trong Vinh danh & Xếp hạng) ----------
 const ctKey={BDD:r=>dic.q2[r[4]],BDM:r=>dic.q1[r[5]],DSA:r=>r[12]>=0?D.an[r[12]]:null};
 function ctShort(){const d0=new Date(D.asof+'T00:00:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
