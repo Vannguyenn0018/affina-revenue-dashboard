@@ -977,49 +977,137 @@ async function ctPNG(o){
  const u=c.toDataURL('image/png');$('#ct-mimg').src=u;$('#ct-dl').href=u;$('#ct-dl').download=o.f+'.png';$('#ct-mdl').classList.add('on')}
 
 // ===== Xuất báo cáo ngày (Excel): toàn công ty hoặc theo từng cấp =====
-const DRL={q3:'Cấp 1 · VCD',q2:'Cấp 2 · BDD/SBDD',q1:'Cấp 3 · BDM',ag:'Cấp 4 · DSA/CTV'},DRN={q3:'q2',q2:'q1',q1:'ag'},DR={d:D.asof,k:'',v:''};
+const DRL={q3:'Cấp 1 · VCD',q2:'Cấp 2 · BDD/SBDD',q1:'Cấp 3 · BDM',ag:'Cấp 4 · DSA/CTV'},DR={d:D.asof,k:'',v:''};
 const drAll=()=>D.scope?D.scope.t:'Toàn công ty',drYM=()=>[+DR.d.slice(0,4)*12+ +DR.d.slice(5,7)-1,+DR.d.slice(8)];
-// Danh sách người của một cấp = đúng danh sách ô lọc cấp đó trên trang (trong năm của ngày báo cáo, bỏ các lựa chọn đang bật)
-function drPeople(k){const f0=focus,sv=K.map(j=>[...F[j]]);
- try{focus=drYM()[0];K.forEach(j=>F[j].clear());return opts(k).filter(o=>!o.ids)}finally{focus=f0;K.forEach((j,i)=>sv[i].forEach(v=>F[j].add(v)))}}
+// Chạy fn với đúng ngày/tháng báo cáo và không áp bộ lọc trên trang, rồi trả lại trạng thái cũ
+function drWith(fn){const s={focus,cut,LM,LY,J,FV,FVC,FR,FN,FA},sv=K.map(j=>[...F[j]]),[ym,d]=drYM();
+ try{K.forEach(j=>F[j].clear());focus=ym;cut=d>=new Date(Math.floor(ym/12),ym%12+1,0).getDate()?31:d;LM=ym-1;LY=ym-12;J=Math.floor(ym/12)*12;FV='dr'+DR.d;filt();return fn(ym,d)}
+ finally{({focus,cut,LM,LY,J,FV,FVC,FR,FN,FA}=s);K.forEach((j,i)=>sv[i].forEach(v=>F[j].add(v)))}}
+const drPeople=k=>drWith(()=>opts(k).filter(o=>!o.ids)); // đúng danh sách ô lọc cấp đó trên trang
 const drSum=L=>{const o={p:0,n:0,on:0,of:0,cd:0,wt:0,nw:0,tt:0};for(const x of L){const p=x[8];o.p+=p;o.n+=cw(x);o[x[9]?'on':'of']+=p;o[x[10]?'wt':'cd']+=p;o[x[11]?'tt':'nw']+=p}return o};
-function drData(){const [ym,d]=drYM(),k=DR.k,v=DR.v===''?null:+DR.v,S=R.filter(x=>!k||v===null||x[IX[k]]===v),
-  day=S.filter(x=>x[6]==ym&&x[7]==d),mtd=S.filter(x=>x[6]==ym&&x[7]<=d),lm=S.filter(x=>x[6]==ym-1&&x[7]<=d);
- // Bảng chi tiết: toàn công ty -> nhóm kênh; cả một cấp -> từng người; một người -> cấp ngay dưới (Cấp 4 -> sản phẩm)
- const g=!k?null:v===null?k:DRN[k],keep=g?new Map(drPeople(g).map(o=>[o.v,o.t])):null,OT='Chưa phân cấp / khác',
-  by=!k?'Nhóm kênh':g?DRL[g]:'Sản phẩm',kf=!k?G:g?x=>keep.has(x[IX[g]])?x[IX[g]]:OT:x=>dic.sp[x[2]]||'',nm=t=>keep&&t!==OT?keep.get(t):t,
-  m=new Map,put=(L,i)=>L.forEach(x=>{const t=kf(x);if(!m.has(t))m.set(t,[[],[],[]]);m.get(t)[i].push(x)});
- put(day,0);put(mtd,1);put(lm,2);if(k&&v===null&&k!='ag')keep.forEach((t,i)=>{if(!m.has(i))m.set(i,[[],[],[]])});
- const rows=[...m].map(([t,a])=>({t:nm(t),z:t===OT,s:a.map(drSum)})).sort((a,b)=>a.z-b.z||b.s[0].p-a.s[0].p||b.s[1].p-a.s[1].p||String(a.t).localeCompare(String(b.t),'vi'));
- return{day,by,rows,tot:[day,mtd,lm].map(drSum),name:!k?drAll():DRL[k]+(v===null?' · Tất cả':' · '+dic[k][v])}}
-// Ghi .xlsx tối giản (zip không nén), không cần thư viện ngoài. Ô: chuỗi/số hoặc [giá trị, kiểu]; kiểu 1 tiêu đề, 2 đầu bảng, 3 số, 4 dòng tổng, 5 phần trăm
+const drIn=(x,k,v)=>!k||v===null||x[IX[k]]===v,drKey=s=>String(s||'').replace(/\s*·\d+\s*$/,'').replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+/g,' ').trim().toLowerCase(),drOT='Chưa phân cấp / khác';
+function drRows(){const [ym,d]=drYM(),k=DR.k,v=DR.v===''?null:+DR.v,S=R.filter(x=>drIn(x,k,v));
+ return{ym,d,k,v,S,day:S.filter(x=>x[6]==ym&&x[7]==d),mtd:S.filter(x=>x[6]==ym&&x[7]<=d),lm:S.filter(x=>x[6]==ym-1&&x[7]<=d),name:!k?drAll():DRL[k]+(v===null?' · Tất cả':' · '+dic[k][v])}}
+// Gom ba kỳ (ngày / lũy kế tháng / cùng số ngày tháng trước) theo khóa kf
+function drBy(q,kf){const m=new Map;[q.day,q.mtd,q.lm].forEach((L,i)=>L.forEach(x=>{const t=kf(x);if(!m.has(t))m.set(t,[[],[],[]]);m.get(t)[i].push(x)}));return m}
+const drSort=(a,b)=>b.s[1].p-a.s[1].p||b.s[0].p-a.s[0].p||String(a.t).localeCompare(String(b.t),'vi');
+// Thưởng từng hợp đồng, cùng quy tắc với hhCalc (tab Hoa hồng): người bán theo tỷ lệ sản phẩm; G2 thưởng theo cấp; G1 quy đổi để tính KPI/hỗ trợ
+function drPay(r){const H=D.hh,ru=H.sp[dic.sp[r[2]]],ok=s=>s&&!/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(s);
+ if(!H.ch.includes(dic.ch[r[0]]))return{st:'Kênh ngoài chính sách'};if(!ru)return{st:'Chưa có tỷ lệ thưởng'};
+ const sn=r[12]>=0&&AN[r[12]],tr=r[12]>=0?A[r[12]][6]:0,q=r.q0||[r[5],r[4],r[3]],ch=[dic.q1[q[0]],dic.q2[q[1]],dic.q3[q[2]]],o={st:sn?'Đã tính':'Không rõ người bán',rate:sn?(r[11]?ru[1]:ru[0]):0,g1:0,g2:[0,0,0]};
+ if(ru[3]=='G2')o.g2=ch.map((c,i)=>ok(c)||sn&&tr>i?r[8]*H.ov[i+1]:0);else o.g1=r[8]*ru[2];return o}
+// Lương thưởng cả tháng của từng người; người xem theo cấp chỉ thấy mình và cấp dưới, như tab Hoa hồng
+function drStaff(q){const H=D.hh;if(!H||q.ym<H.from_ym)return null;const c=drWith(ym=>hhCalc(ym)),vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,me=drKey(D.scope&&D.scope.t),all=new Map(Object.entries(c.o).filter(([k,p])=>!/chưa phân cấp$/.test(k)&&(vt==9||p.lv<vt||k==me)));
+ let keep=null;if(q.k&&q.v!==null){keep=new Set([drKey(dic[q.k][q.v])]);const lv=IX[q.k],low=['q3','q2','q1'].filter(j=>IX[j]>lv);
+  if(q.k!='ag')q.mtd.forEach(x=>{low.forEach(j=>keep.add(drKey(dic[j][x[IX[j]]])));if(x[12]>=0&&A[x[12]][6]<{q3:3,q2:2,q1:1}[q.k])keep.add(drKey(AN[x[12]]))})}
+ else if(q.k){const L=new Set(drPeople(q.k).map(o=>drKey(o.t)));keep=q.k=='ag'?new Set([...all].filter(([,p])=>p.own>0).map(([k])=>k)):L}
+ return{all,vt,list:[...all].filter(([k,p])=>(!keep||keep.has(k))&&(p.tot>0||p.own>0||p.g1>0)).map(([,p])=>p).sort((a,b)=>b.tot-a.tot),H}}
+// Ghi .xlsx tối giản (zip không nén), không cần thư viện ngoài. Ô: chuỗi/số hoặc [giá trị, kiểu, công thức]
+// Kiểu: 0 chữ, 1 tiêu đề, 2 đầu bảng, 3 số, 4 dòng tổng, 5 %, 6 % dòng tổng, 7 mục, 8 ghi chú, 9 ngày, 10 số đậm, 11 chữ xuống dòng, 12 số thứ tự
 const CRCT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const drCol=i=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
 function drXlsx(sheets){const X=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
-  col=i=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26),HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',M=NS+'spreadsheetml/2006/main',RL=NS+'officeDocument/2006/relationships',PK=NS+'package/2006/',CT_='application/vnd.openxmlformats-officedocument.spreadsheetml.';
- const cell=(c,r,i)=>{const [v,st]=Array.isArray(c)?c:[c,typeof c=='number'?3:0],a=`r="${col(i)}${r}" s="${st}"`;return v===''||v==null?`<c ${a}/>`:typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
+  HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',M=NS+'spreadsheetml/2006/main',RL=NS+'officeDocument/2006/relationships',PK=NS+'package/2006/',CT_='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const cell=(c,r,i)=>{const [v,st,f]=Array.isArray(c)?c:[c,typeof c=='number'?3:0],a=`r="${drCol(i)}${r}" s="${st}"`,fx=f?`<f>${X(f)}</f>`:'';return v===''||v==null?`<c ${a}/>`:typeof v=='number'?`<c ${a}>${fx}<v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
+ const fl=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/></patternFill></fill>`,ft=(z,b,c)=>`<font>${b?'<b/>':''}<sz val="${z}"/><color rgb="FF${c}"/><name val="Calibri"/></font>`,
+  xf=(n,f,l,al)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="${l==2||l==3||n||f==0&&!al?1:0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?` applyAlignment="1"><alignment ${al}/></xf>`:'/>'}`,
+  side=t=>`<${t} style="thin"><color rgb="FFE3E6EF"/></${t}>`;
  const F_={'[Content_Types].xml':`<Types xmlns="${PK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT_}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT_}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT_}worksheet+xml"/>`).join('')}</Types>`,
   '_rels/.rels':`<Relationships xmlns="${PK}relationships"><Relationship Id="rId1" Type="${RL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-  'xl/workbook.xml':`<workbook xmlns="${M}" xmlns:r="${RL}"><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+  'xl/workbook.xml':`<workbook xmlns="${M}" xmlns:r="${RL}"><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${sheets.map((s,i)=>s.head?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${X(s.name)}'!$A$${s.head}:$${drCol(s.w.length-1)}$${s.last}</definedName>`:'').join('')}${sheets.map((s,i)=>s.head?`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${X(s.name)}'!$${s.head}:$${s.head}</definedName>`:'').join('')}</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`,
   'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${PK}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${RL}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${RL}/styles" Target="styles.xml"/></Relationships>`,
-  'xl/styles.xml':`<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3E6EF"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBE3F0"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="3" applyNumberFormat="1"/><xf numFmtId="3" fontId="2" fillId="3" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`};
- sheets.forEach((s,i)=>{F_[`xl/worksheets/sheet${i+1}.xml`]=`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0">${s.freeze?`<pane ySplit="${s.freeze}" topLeftCell="A${s.freeze+1}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><cols>${s.w.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,j)=>`<row r="${j+1}">${r.map((c,n)=>cell(c,j+1,n)).join('')}</row>`).join('')}</sheetData></worksheet>`});
+  'xl/styles.xml':`<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="6">${ft(11,0,'16203A')}${ft(16,1,'D4157F')}${ft(11,1,'FFFFFF')}${ft(11,1,'16203A')}${ft(12,1,'1F4FD8')}${ft(10,0,'6B7490')}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fl('26335C')}${fl('FBE3F0')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${['left','right','top','bottom'].map(side).join('')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">${xf(0,0,0)}${xf(0,1,0,'vertical="center"')}${xf(0,2,2,'horizontal="center" vertical="center" wrapText="1"')}${xf(3,0,0)}${xf(3,3,3)}${xf(164,0,0)}${xf(164,3,3)}${xf(0,4,0,'vertical="center"')}${xf(0,5,0,'vertical="top"')}${xf(14,0,0,'horizontal="center"')}${xf(3,3,0)}${xf(0,0,0,'vertical="top" wrapText="1"')}${xf(3,0,0,'horizontal="center"')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`};
+ sheets.forEach((s,i)=>{const z=s.head,fc=s.fc||0;F_[`xl/worksheets/sheet${i+1}.xml`]=`<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"${i?'':' tabSelected="1"'}>${z?`<pane${fc?` xSplit="${fc}"`:''} ySplit="${z}" topLeftCell="${drCol(fc)}${z+1}" activePane="${fc?'bottomRight':'bottomLeft'}" state="frozen"/>`:''}</sheetView></sheetViews><cols>${s.w.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,j)=>`<row r="${j+1}"${r[0]&&r[0][1]==2&&Array.isArray(r[0])?' ht="46" customHeight="1"':r.ht?` ht="${r.ht}" customHeight="1"`:''}>${r.map((c,n)=>cell(c,j+1,n)).join('')}</row>`).join('')}</sheetData>${z?`<autoFilter ref="A${z}:${drCol(s.w.length-1)}${s.last}"/>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`});
  const te=new TextEncoder,out=[],cd=[];let off=0,n=0;
  for(const f in F_){const nb=te.encode(f),b=te.encode(HD+F_[f]);let c=~0;for(const y of b)c=CRCT[(c^y)&255]^(c>>>8);c=~c>>>0;
   const h=(sig,ex)=>{const u=new DataView(new ArrayBuffer(ex?46:30));let o=0;const w2=v=>{u.setUint16(o,v,1);o+=2},w4=v=>{u.setUint32(o,v,1);o+=4};w4(sig);if(ex)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x21);w4(c);w4(b.length);w4(b.length);w2(nb.length);w2(0);if(ex){w2(0);w2(0);w2(0);w4(0);w4(off)}return new Uint8Array(u.buffer)};
   out.push(h(0x04034b50),nb,b);cd.push(h(0x02014b50,1),nb);off+=30+nb.length+b.length;n++}
  const cs=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,n,1);e.setUint16(10,n,1);e.setUint32(12,cs,1);e.setUint32(16,off,1);
  return new Blob([...out,...cd,new Uint8Array(e.buffer)],{type:CT_+'sheet'})}
-function drExport(){const {day,by,rows,tot:[t,m,l],name}=drData(),dv=DR.d.split('-').reverse().join('/'),h=a=>a.map(v=>[v,2]),gr=(a,b)=>b>0?[a/b-1,5]:'–',
-  line=s=>[s[0].n,s[0].p,s[0].cd,s[0].wt,s[0].on,s[0].of,s[0].nw,s[0].tt,s[1].n,s[1].p,s[2].p];
- const S1=[[['BÁO CÁO NGÀY '+dv,1]],['Phạm vi: '+name],['Dữ liệu đến '+D.asof.split('-').reverse().join('/')+' · cập nhật '+D.upd+' · mốc ngày thanh toán · phí tính bằng đồng'],...(D.note?[[D.note]]:[]),[],
-  h(['Chỉ tiêu','Trong ngày','Lũy kế tháng','Cùng số ngày tháng trước','Lũy kế so tháng trước']),['Số hợp đồng',t.n,m.n,l.n,gr(m.n,l.n)],['Phí bảo hiểm',t.p,m.p,l.p,gr(m.p,l.p)],['Phí bình quân / HĐ',...[t,m,l].map(o=>o.n?Math.round(o.p/o.n):0)],[],
-  h([by,'HĐ trong ngày','Phí trong ngày','Đã cấp','Chờ cấp','Online','Offline','Đơn mới','Đơn tái tục','HĐ lũy kế tháng','Phí lũy kế tháng','Phí cùng số ngày tháng trước']),...rows.map(r=>[r.t,...line(r.s)]),['TỔNG',...line([t,m,l])].map(v=>[v,4])];
- const L=day.map(lsRow).sort((a,b)=>b.phi-a.phi),S2=[h(LSH),...L.map(lsCells)];
- const b=drXlsx([{name:'Tổng hợp',rows:S1,w:[38,16,18,24,22,16,16,16,16,16,18,26]},{name:'Chi tiết hợp đồng',rows:S2,freeze:1,w:[14,24,10,28,16,26,16,22,26,28,28,28,18,14,10,14,10]}]),a=document.createElement('a');
- a.href=URL.createObjectURL(b);a.download='bao_cao_ngay_'+DR.d+'_'+nrm(DR.k?name:'toan bo').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+// Một sheet dạng bảng: cột = [tên, độ rộng, kiểu ô, 1 nếu cộng tổng, hàm (dòng, số dòng Excel) -> giá trị hoặc [giá trị, công thức], hàm tính ô tổng]
+// Dòng tổng dùng SUBTOTAL nên tự tính lại khi lọc trên Excel.
+function drTable(name,title,note,cols,L,fc){const h0=5,a=h0+1,z=Math.max(a,h0+L.length),val=(c,r,n)=>{const x=c[4](r,n);return Array.isArray(x)?x:[x]};
+ const body=L.map((r,i)=>cols.map(c=>{const [v,f]=val(c,r,a+i);return[v,typeof v=='number'?c[2]:0,f]})),
+  tot=cols.map((c,j)=>c[3]?[body.reduce((s,r)=>s+(+r[j][0]||0),0),4,`SUBTOTAL(109,${drCol(j)}${a}:${drCol(j)}${z})`]:['',4]);
+ cols.forEach((c,j)=>{if(c[5]){const [v,f]=c[5](tot,4);tot[j]=[v,typeof v=='number'?6:4,f]}});tot[1][0]=tot[1][0]===''?'TỔNG':tot[1][0];
+ return{name,head:h0,last:z,fc,w:cols.map(c=>c[1]),rows:[[[title,1]],[[note,8]],[],tot,cols.map(c=>[c[0],2]),...body]}}
+// Tỷ lệ an toàn: [giá trị, công thức]; mẫu bằng 0 thì để trống
+const drDiv=(a,b,fa,fb,m=0)=>[b>0?a/b-m:'',b>0?`IF(${fb}>0,${fa}/${fb}${m?'-1':''},"")`:undefined];
+function drBook(){const q=drRows(),{ym,d,k,v,S,name}=q,dv=DR.d.split('-').reverse().join('/'),st=drStaff(q),H=D.hh,pf=st?p=>st.all.get(drKey(p)):()=>null,
+  one=k&&v!==null,chain=['q3','q2','q1','ag'],lvls=!k?chain:one?chain.slice(chain.indexOf(k)+1):[k],sub='Phạm vi: '+name+' · Ngày '+dv+' · lũy kế từ ngày 1 đến ngày '+d+' · đơn vị: đồng',T=['DSA/CTV','BDM','BDD','VCD'],
+  tt=[q.day,q.mtd,q.lm].map(drSum),dser=Math.round(Date.UTC(Math.floor(ym/12),ym%12,1)/864e5)+25568,clean=t=>!t||/^\(Chưa|Chưa phân cấp/.test(t)?'':t,sheets=[];
+ const AS=A.map((a,i)=>i).filter(i=>!k||v===null||(k=='ag'?i===v:A[i][IX[k]]===v)),live=AS.filter(i=>inB(A[i],ym)),sold=new Set(q.mtd.map(x=>x[12]).filter(i=>i>=0));
+ // --- dữ liệu từng cấp ---
+ const lvl=j=>{const P=drPeople(j),keep=new Map(P.map(o=>[o.v,o.t])),g=drBy(q,x=>keep.has(x[IX[j]])?x[IX[j]]:drOT),ds=new Map,up=new Map,U=DRL[j]&&{q2:'q3',q1:'q2'}[j];
+  AS.forEach(i=>{const a=A[i],t=a[IX[j]];if(!keep.has(t))return;if(U){const m=up.get(t)||up.set(t,new Map).get(t),w=clean(dic[U][a[IX[U]]]);if(w)m.set(w,(m.get(w)||0)+1)}
+   if(a[6])return;const o=ds.get(t)||ds.set(t,{b:0,a:0,n:0}).get(t);if(inB(a,ym)){o.b++;if(sold.has(i))o.a++}if(a[7]==ym&&!(a[11]>d))o.n++});
+  if(j!='ag')keep.forEach((t,i)=>{if(!g.has(i)&&(!one||ds.has(i)))g.set(i,[[],[],[]])});
+  return[...g].map(([t,a])=>({id:t,t:t===drOT?drOT:keep.get(t),z:t===drOT,s:a.map(drSum),ds:ds.get(t)||{b:0,a:0,n:0},up:up.has(t)?([...up.get(t)].sort((a,b)=>b[1]-a[1])[0]||[''])[0]:'',pay:t===drOT?null:pf(keep.get(t))})).sort((a,b)=>a.z-b.z||drSort(a,b))};
+ const LV=Object.fromEntries(lvls.map(j=>[j,lvl(j)]));
+ // --- 1) Tổng quan ---
+ {const h=a=>a.map(x=>[x,2]),gr=(a,b)=>b>0?[a/b-1,5]:'',sh=(a,b)=>b?[a/b,5]:'',[t,m,l]=tt,B=[],sec=x=>B.push([],[[x,7]]);
+  B.push([['BÁO CÁO NGÀY '+dv,1]],[['Phạm vi: '+name,8]],[['Dữ liệu đến '+D.asof.split('-').reverse().join('/')+' · cập nhật '+D.upd+(D.note?' · '+D.note:''),8]]);
+  sec('1. Kết quả chính');B.push(h(['Chỉ tiêu','Trong ngày','Lũy kế tháng','Cùng số ngày tháng trước','Tăng / giảm so tháng trước']));
+  [['Phí bảo hiểm','p'],['Số hợp đồng','n'],['Phí đơn mới','nw'],['Phí đơn tái tục','tt'],['Phí Online','on'],['Phí Offline','of'],['Phí đã cấp','cd'],['Phí chờ cấp (đã thanh toán)','wt']].forEach(([a,f],i)=>B.push([a,...[t[f],m[f],l[f]].map(x=>[x,i<2?10:3]),f=='wt'?'':gr(m[f],l[f])]));
+  B.push(['Phí bình quân / hợp đồng',...[t,m,l].map(o=>o.n?Math.round(o.p/o.n):0),gr(m.n?m.p/m.n:0,l.n?l.p/l.n:0)]);
+  if(k!='ag'||!one){const dl=live.filter(i=>!A[i][6]),da=dl.filter(i=>sold.has(i)).length;sec('2. Đội ngũ DSA/CTV');B.push(h(['Chỉ tiêu','Lũy kế tháng']),['DSA/CTV đang hoạt động',dl.length],['DSA/CTV có hợp đồng trong tháng',da],['Tỷ lệ có hợp đồng',sh(da,dl.length)],['Tuyển mới trong tháng',AS.filter(i=>!A[i][6]&&A[i][7]==ym&&!(A[i][11]>d)).length])}
+  if(st){const s=f=>st.list.reduce((a,p)=>a+f(p),0),c=[['Thưởng sản phẩm tự bán',s(p=>p.spb)],['Thưởng quản lý (nhóm G2)',s(p=>p.g2)],['Hỗ trợ / lương theo KPI',s(p=>p.sup)],['Thưởng KPI tháng',s(p=>p.kb)],['Thưởng đội ngũ',s(p=>p.tm)],['Thưởng thi đua đã chốt',s(p=>p.td)]],w=c.reduce((a,x)=>a+x[1],0);
+   sec('3. Lương thưởng tạm tính đến ngày '+dv);B.push(h(['Khoản chi','Lũy kế tháng','Tỷ trọng']));c.forEach(([a,x])=>B.push([a,x,sh(x,w)]));B.push([['TỔNG',4],[w,4],w?[1,6]:['',4]],[['Xem từng người ở sheet Lương thưởng, từng hợp đồng ở sheet Chi tiết HĐ.',8]])}
+  const top=(ti,by,L,lim)=>{if(!L.length)return;const all=L.reduce((a,r)=>a+r.s[1].p,0);sec(ti);B.push(h([by,'Phí trong ngày','Phí lũy kế tháng','Phí cùng số ngày tháng trước','Tăng / giảm so tháng trước','HĐ lũy kế tháng','Tỷ trọng phí tháng']));
+   L.slice(0,lim).forEach(r=>B.push([r.t,r.s[0].p,r.s[1].p,r.s[2].p,gr(r.s[1].p,r.s[2].p),r.s[1].n,sh(r.s[1].p,all)]));
+   if(L.length>lim){const o=[0,1,2].map(i=>L.slice(lim).reduce((a,r)=>({p:a.p+r.s[i].p,n:a.n+r.s[i].n}),{p:0,n:0}));B.push(['Còn lại ('+(L.length-lim)+')',o[0].p,o[1].p,o[2].p,gr(o[1].p,o[2].p),o[1].n,sh(o[1].p,all)])}
+   B.push([['TỔNG',4],[t.p,4],[m.p,4],[l.p,4],l.p>0?[m.p/l.p-1,6]:['',4],[m.n,4],all?[1,6]:['',4]])};
+  const grp=kf=>[...drBy(q,kf)].map(([t,a])=>({t,s:a.map(drSum)})).sort(drSort);let n=st?4:3;if(k=='ag'&&one)n--;
+  top(n+++'. Theo nhóm kênh','Nhóm kênh',grp(G),10);
+  lvls.filter(j=>LV[j].some(r=>r.s[1].p||r.s[2].p)).forEach(j=>top(n+++'. '+DRL[j]+(LV[j].length>10?' · 10 người phí cao nhất':''),'Họ tên',LV[j],10));
+  top(n+++'. Theo sản phẩm','Sản phẩm',grp(x=>SPX(dic.sp[x[2]])?'Chưa rõ sản phẩm':dic.sp[x[2]]),12);
+  sheets.push({name:'Tổng quan',w:[44,18,18,20,18,16,16],rows:B})}
+ // --- 2) Từng cấp quản lý ---
+ const base=[['HĐ trong ngày',10,3,1,r=>r.s[0].n],['Phí trong ngày',15,3,1,r=>r.s[0].p],['HĐ lũy kế tháng',10,3,1,r=>r.s[1].n],['Phí lũy kế tháng',16,3,1,r=>r.s[1].p],['Phí cùng số ngày tháng trước',16,3,1,r=>r.s[2].p]],
+  mk=C=>{const at=n=>drCol(C.findIndex(c=>c[0]==n)),ix=n=>C.findIndex(c=>c[0]==n);return{C,ratio:(ti,w,A1,B1,mi)=>C.push([ti,w,5,0,(r,n)=>{const o=C[ix(A1)][4](r,n),p=C[ix(B1)][4](r,n),g=x=>Array.isArray(x)?x[0]:x;return drDiv(+g(o)||0,+g(p)||0,at(A1)+n,at(B1)+n,mi)},(t,n)=>drDiv(t[ix(A1)][0],t[ix(B1)][0],at(A1)+n,at(B1)+n,mi)])}};
+ lvls.filter(j=>j!='ag').forEach(j=>{let i=0;const lv={q3:3,q2:2,q1:1}[j],{C,ratio}=mk([['STT',6,12,0,()=>++i],['Họ tên',32,0,0,r=>r.t],...(j!='q3'?[[j=='q1'?'Cấp 2 phụ trách':'Cấp 1 phụ trách',30,0,0,r=>r.up]]:[]),...base]);
+  ratio('Tăng / giảm so tháng trước',12,'Phí lũy kế tháng','Phí cùng số ngày tháng trước',1);C.push(['Phí đơn mới',15,3,1,r=>r.s[1].nw],['Phí đơn tái tục',15,3,1,r=>r.s[1].tt],['DSA/CTV đang hoạt động',12,3,1,r=>r.ds.b],['DSA/CTV có HĐ trong tháng',12,3,1,r=>r.ds.a]);
+  ratio('Tỷ lệ DSA/CTV có HĐ',11,'DSA/CTV có HĐ trong tháng','DSA/CTV đang hoạt động');C.push(['Tuyển mới trong tháng',11,3,1,r=>r.ds.n]);
+  if(st&&lv<=st.vt){C.push(['Phí G1 quy đổi',16,3,1,r=>r.pay?r.pay.g1:0]);if(lv<3){C.push(['Chỉ tiêu phí G1 quy đổi',16,3,1,r=>r.z?0:H.tg[lv]]);ratio('% KPI phí',10,'Phí G1 quy đổi','Chỉ tiêu phí G1 quy đổi');C.push(['Còn thiếu để đạt 100%',16,3,1,(r,n)=>{const a=drCol(C.findIndex(c=>c[0]=='Phí G1 quy đổi'))+n,b=drCol(C.findIndex(c=>c[0]=='Chỉ tiêu phí G1 quy đổi'))+n;return[r.z?0:Math.max(0,H.tg[lv]-(r.pay?r.pay.g1:0)),`MAX(0,${b}-${a})`]}])}
+   C.push(['Lương thưởng tạm tính',17,3,1,r=>r.pay?r.pay.tot:0])}
+  sheets.push(drTable(DRL[j].split(' · ')[0]+' - '+DRL[j].split(' · ')[1].replace('/',' '),DRL[j].toUpperCase()+' · '+dv,sub,C,LV[j],2))});
+ // --- 3) Người bán ---
+ if(lvls.includes('ag')){let i=0;const {C,ratio}=mk([['STT',6,12,0,()=>++i],['Họ tên',30,0,0,r=>r.z?'Không rõ người bán':r.t],['Cấp',11,0,0,r=>r.z?'':T[A[r.id][6]]],['Kênh',18,0,0,r=>r.z?'':dic.ch[A[r.id][0]]],['Cấp 2 phụ trách',28,0,0,r=>r.z?'':clean(dic.q2[A[r.id][4]])],['Cấp 3 phụ trách',28,0,0,r=>r.z?'':clean(dic.q1[A[r.id][5]])],['Tháng vào làm',11,0,0,r=>r.z||!A[r.id][7]?'':lab(A[r.id][7])],...base]);
+  ratio('Tăng / giảm so tháng trước',12,'Phí lũy kế tháng','Phí cùng số ngày tháng trước',1);C.push(['Phí đơn mới',15,3,1,r=>r.s[1].nw],['Phí đơn tái tục',15,3,1,r=>r.s[1].tt]);
+  if(st){const w=new Map;q.mtd.forEach(x=>{const p=drPay(x);if(x[12]>=0&&p.rate)w.set(x[12],(w.get(x[12])||0)+x[8]*p.rate)});C.push(['Thưởng sản phẩm tự bán',16,3,1,r=>w.get(r.id)||0])}
+  sheets.push(drTable('Người bán','NGƯỜI BÁN CÓ DOANH SỐ THÁNG NÀY HOẶC THÁNG TRƯỚC · '+dv,sub,C,LV.ag,2))}
+ // --- 4) Lương thưởng ---
+ if(st){let i=0;const C=[['STT',6,12,0,()=>++i],['Họ tên',30,0,0,p=>p.n],['Cấp',11,0,0,p=>T[p.lv]],['Phí tự bán',16,3,1,p=>p.own],['Phí G1 quy đổi',16,3,1,p=>p.lv?p.g1:0],['Chỉ tiêu phí G1',16,3,0,p=>p.kpi==null?'':H.tg[p.lv]],['% KPI phí',10,5,0,(p,n)=>p.kpi==null?'':[p.kpi,`E${n}/F${n}`]],
+   ['Thưởng sản phẩm tự bán',16,3,1,p=>p.spb],['Thưởng quản lý (G2)',15,3,1,p=>p.g2],['Hỗ trợ / lương theo KPI',16,3,1,p=>p.sup],['Thưởng KPI tháng',15,3,1,p=>p.kb],['Thưởng đội ngũ',15,3,1,p=>p.tm],['Thưởng thi đua',15,3,1,p=>p.td],['TỔNG TẠM TÍNH',18,10,1,(p,n)=>[p.tot,`SUM(H${n}:M${n})`]]];
+  sheets.push(drTable('Lương thưởng','LƯƠNG THƯỞNG TẠM TÍNH THÁNG '+(ym%12+1)+'/'+Math.floor(ym/12)+' · đến '+dv,sub+' · mỗi người tính trên toàn bộ doanh số tháng của mình',C,st.list,2))}
+ // --- 5) Chi tiết hợp đồng cả tháng (kèm thưởng từng đơn để đối chiếu) ---
+ {const L=q.mtd.map(x=>({x,c:lsCells(lsRow(x)),p:st?drPay(x):null})).sort((a,b)=>b.x[7]-a.x[7]||b.x[8]-a.x[8]),wd=LSH.map(h=>({'Ngày thanh toán':12,'Số HĐ':25,'Số HĐ gộp':8,'Khách hàng':28,'Phí (đ)':15,'Người bán':28,'VCD':26,'BDD/SBDD':26,'BDM':26,'Sản phẩm':24}[h]||14)),
+   C=[['Trong ngày',9,0,0,r=>r.x[7]==d?'x':''],...LSH.map((h,i)=>[h,wd[i],h=='Ngày thanh toán'?9:3,h=='Phí (đ)'?1:0,r=>h=='Ngày thanh toán'?dser+r.x[7]:/^(VCD|BDD|BDM)/.test(h)?clean(r.c[i]):r.c[i]])],f=drCol(1+LSH.indexOf('Phí (đ)'));
+  if(st){const rc=drCol(C.length+1);C.push(['Tình trạng tính thưởng',20,0,0,r=>r.p.st],['Tỷ lệ thưởng',9,5,0,r=>r.p.rate||''],['Thưởng người bán',15,3,1,(r,n)=>r.p.rate?[r.x[8]*r.p.rate,`${f}${n}*${rc}${n}`]:0],['Phí G1 quy đổi',15,3,1,r=>r.p.g1||0]);
+   [1,2,3].filter(l=>l<=st.vt).forEach(l=>C.push(['Thưởng G2 cho '+T[l],14,3,1,r=>r.p.g2?r.p.g2[l-1]:0]))}
+  sheets.push(drTable('Chi tiết HĐ','CHI TIẾT HỢP ĐỒNG TỪ 01 ĐẾN '+dv,sub+' · lọc cột "Trong ngày" = x để xem riêng ngày '+dv,C,L,0))}
+ // --- 6) Tái tục (dữ liệu tái tục không có người bán nên không có ở Cấp 4) ---
+ if(k!='ag'){const js=(!k?['q3','q2','q1']:one?[k,...lvls]:[k]).filter(j=>j!='ag'),L=[];js.forEach(j=>{const keep=new Map(drPeople(j).map(o=>[o.v,o.t])),m=new Map;N.forEach(x=>{if(!drIn(x,k,v)||x[6]!=ym&&x[6]!=ym+1)return;const t=keep.has(x[IX[j]])?x[IX[j]]:drOT;let o=m.get(t);if(!o)m.set(t,o=[[0,0,0,0],[0,0,0,0]]);const y=o[x[6]-ym];y[0]++;y[1]+=x[7];if(x[8]){y[2]++;y[3]+=x[7]}});
+   [...m].map(([t,o])=>({lv:DRL[j],t:t===drOT?drOT:keep.get(t),z:t===drOT,o})).sort((a,b)=>a.z-b.z||(b.o[0][1]-b.o[0][3])-(a.o[0][1]-a.o[0][3])).forEach(r=>L.push(r))});
+  if(L.length){let i=0;const {C,ratio}=mk([['STT',6,12,0,()=>++i],['Họ tên',32,0,0,r=>r.t],['Cấp',22,0,0,r=>r.lv]]);[0,1].forEach(n=>{const M=lab(ym+n);C.push(['HĐ đến hạn '+M,12,3,0,r=>r.o[n][0]],['HĐ đã tái tục '+M,12,3,0,r=>r.o[n][2]],['Phí đến hạn '+M,17,3,0,r=>r.o[n][1]],['Phí của HĐ đã tái tục '+M,17,3,0,r=>r.o[n][3]]);const f=(a,b)=>C.push([a[0],11,5,0,(r,e)=>drDiv(r.o[n][a[1]],r.o[n][a[2]],drCol(b[0])+e,drCol(b[1])+e)]),z=C.length;f(['% phí tái tục '+M,3,1],[z-1,z-2]);C.push(['Phí chưa tái tục '+M,17,3,0,(r,e)=>[r.o[n][1]-r.o[n][3],`${drCol(z-2)}${e}-${drCol(z-1)}${e}`]])});
+   const tb=drTable('Tái tục','TÁI TỤC ĐẾN HẠN '+lab(ym)+' VÀ '+lab(ym+1),'Phạm vi: '+name+' · trạng thái tái tục theo dữ liệu đến '+D.asof.split('-').reverse().join('/')+' · các cấp chồng lên nhau nên không cộng gộp',C,L,2);tb.rows[3]=[];sheets.push(tb)}}
+ // --- 7) Cách tính ---
+ {const W=[],p=(a,b)=>{const r=[[a,b?11:7],[b||'',11]];r.ht=b?Math.max(16,Math.ceil(b.length/105)*15.5):20;W.push(r)};W.push([['CÁCH TÍNH VÀ PHẦN CÒN THIẾU',1]],[]);p('Số liệu');
+  p('Mốc thời gian','Ngày thanh toán (đơn chờ cấp: ngày nộp). Tháng trước so cùng số ngày. Tăng / giảm để trống khi tháng trước bằng 0.');p('Phí','Phí khách đã thanh toán, có thể gồm VAT với một số sản phẩm. Phí chờ cấp là ảnh chụp hiện tại nên không so với tháng trước.');
+  p('Phân cấp','Mỗi hợp đồng gắn với quản lý lúc bán, theo đúng danh sách ở ô lọc cấp trên trang. Phần không thuộc ai trong danh sách nằm ở dòng "'+drOT+'".');p('DSA/CTV có HĐ','Người có ít nhất 1 hợp đồng trong tháng. Khác với "Active" trên trang, vì trang có thể tính theo đăng nhập.');
+  if(st){W.push([]);p('Lương thưởng (TB 710/2026)');p('Phạm vi áp dụng','Chỉ kênh '+H.ch.join(', ')+'. Cùng công thức với tab Hoa hồng. Là số tạm tính trên phí đến ngày báo cáo, gồm cả đơn chờ cấp, chưa phải số chi trả.');p('Thưởng sản phẩm tự bán','Phí × tỷ lệ thưởng của sản phẩm (bán mới hoặc tái tục). Xem từng đơn ở sheet Chi tiết HĐ.');p('Ô quản lý còn trống','Phần thưởng quản lý của ô "Chưa phân cấp" không chi cho ai nên không có trong file này. Tab Hoa hồng vẫn cộng phần đó, vì vậy tổng ở tab có thể cao hơn.');p('Thưởng quản lý (G2)','Phần trăm phí của đội ngũ: '+[1,2,3].map(l=>T[l]+' '+(H.ov[l]*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%').join(', ')+'.');
+   p('Phí G1 quy đổi và KPI','Phí × hệ số của sản phẩm. Chỉ tiêu tháng: BDM '+I(H.tg[1])+' đ, BDD '+I(H.tg[2])+' đ. Chỉ tiêu tính trọn tháng, nên % KPI giữa tháng thấp là bình thường.');p('Hỗ trợ / lương','BDM: % KPI × '+I(H.sup)+' đ, tối đa '+I(H.sup)+' đ. BDD: đủ '+I(H.sup)+' đ khi KPI từ 70%, dưới đó nhân theo % KPI. VCD: '+(H.vcd*100).toLocaleString('vi-VN')+'% phí G1 quy đổi.');
+   p('Thưởng KPI tháng (BDM)',[...H.kpib].reverse().map(([a,b])=>'từ '+Math.round(a*100)+'%: '+I(b)+' đ').join('; ')+'.');p('Thưởng đội ngũ (BDD)',I(H.team)+' đ cho mỗi BDM trực tiếp đạt từ 80%, khi BDD cũng đạt từ 80%.');
+   W.push([]);p('Chưa tính, cần bổ sung khi chốt lương');p('KPI','Mới tính theo phí. Chưa có tiêu chí tuyển dụng và tỷ lệ hoạt động.');p('Các khoản khác','Chưa có thưởng quý, thưởng năm, thưởng phát triển quản lý, khấu trừ và thuế.');
+   const sk=new Map;q.mtd.forEach(x=>{const y=drPay(x);if(y.st!='Đã tính'){const t=y.st+' · '+(y.st[0]=='K'&&y.st[1]=='ê'?dic.ch[x[0]]:dic.sp[x[2]]);sk.set(t,(sk.get(t)||0)+x[8])}});if(sk.size){W.push([]);p('Phí tháng chưa tính được thưởng');[...sk].sort((a,b)=>b[1]-a[1]).forEach(([t,x])=>p(t,I(x)+' đ'))}}
+  else{W.push([]);p('Lương thưởng');p('Không có trong file này',!H?'Tài khoản này không có dữ liệu chính sách hoa hồng.':'Chính sách hoa hồng trên trang chỉ áp dụng từ '+lab(H.from_ym)+'.')}
+  sheets.push({name:'Cách tính',w:[44,110],rows:W})}
+ return{sheets,name}}
+function drExport(){const {sheets,name}=drBook(),a=document.createElement('a');a.href=URL.createObjectURL(drXlsx(sheets));
+ a.download='bao_cao_ngay_'+DR.d+'_'+nrm(DR.k?name:'toan bo').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function drDraw(){const e=$('#dr-d'),ok=e.checkValidity()&&!!DR.d;$('#dr-vl').style.display=DR.k?'':'none';$('#dr-go').disabled=!ok;if(!ok){$('#dr-s').textContent='Chọn một ngày trong khoảng có dữ liệu.';return}
  if(DR.k){const P=drPeople(DR.k);if(!P.some(o=>String(o.v)===DR.v))DR.v='';$('#dr-v').innerHTML='<option value="">Tất cả ('+P.length+')</option>'+P.map(o=>`<option value="${o.v}">${ctE(o.t)}</option>`).join('');$('#dr-v').value=DR.v}
- const t=drData().tot[0];$('#dr-s').innerHTML=t.n?`Trong ngày: <b>${I(t.n)}</b> hợp đồng · phí <b>${I(t.p)}</b> đ`:'Ngày này chưa có hợp đồng nào trong phạm vi đã chọn.'}
+ const t=drSum(drRows().day);$('#dr-s').innerHTML=t.n?`Trong ngày: <b>${I(t.n)}</b> hợp đồng · phí <b>${I(t.p)}</b> đ`:'Ngày này chưa có hợp đồng nào trong phạm vi đã chọn.'}
 {const d=$('#dr-d'),m=Math.min(...months);d.max=D.asof;d.min=Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0')+'-01';d.value=DR.d;d.required=true;
  $('#dr-k').innerHTML=`<option value="">${ctE(drAll())}</option>`+Object.entries(DRL).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
  d.onchange=()=>{DR.d=d.value;drDraw()};$('#dr-k').onchange=e=>{DR.k=e.target.value;DR.v='';drDraw()};$('#dr-v').onchange=e=>{DR.v=e.target.value;drDraw()};
