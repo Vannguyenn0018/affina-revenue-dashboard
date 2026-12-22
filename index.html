@@ -788,6 +788,9 @@ document.querySelector('#hmseg').onclick=e=>{const b=e.target.closest('button');
 // D.ct  = contest693.json (build_contest.py): CLB Tinh Hoa gd/tp/d693, cùng một bản cho mọi tài khoản.
 // D.ctm = build/thidua_tay.json (nhập tay): đang diễn ra, vinh danh HR từng tháng, thi đua đã chốt.
 // Ngắn hạn + Hall of Fame tính từ R/A của chính tài khoản (đúng phạm vi người đăng nhập).
+// Đổi tên hiển thị của chương trình thi đua (tên gốc nằm trong gói dữ liệu), dùng chung cho tab Thi đua, tab Hoa hồng và Excel
+const CT_TEN=[[/7 chiến binh hot sales?/i,'Tuần lễ Hot Sales tháng 11']],ctTen=s=>CT_TEN.reduce((t,[a,b])=>t.replace(a,b),String(s||'').normalize('NFC'));
+((D.ctm||{}).dachot||[]).forEach(x=>{x.tieude=ctTen(x.tieude)});((D.hh||{}).tt||[]).forEach(g=>{g.ten=ctTen(g.ten)});
 const CT=D.ct||null,CTM=D.ctm||null,ctE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
  ctTC=s=>String(s||'').toLowerCase().replace(/(^|\s)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()),
  ctPc=v=>(+v).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%',ctN=v=>(+v||0).toLocaleString('vi-VN'),
