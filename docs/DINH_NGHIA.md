@@ -9,7 +9,7 @@
   3. Không có quản lý nào -> "[Kênh] – Chưa phân cấp".
   4. Cây hiện tại (bảng nhân sự/Manpower) bỏ qua quản lý đã nghỉ/khóa; đơn đã bán giữ quản lý tại thời điểm bán để tổng doanh thu không đổi.
   Chọn cấp trên thì cấp dưới tự thu hẹp.
-- Mỗi người chỉ hiện ở MỘT cấp (khối "Mỗi người chỉ nằm ở MỘT cấp duy nhất" trong `index.html`, chạy khi mở trang, ghi đè việc lấp cấp ở bước 2 trên): `VCD_KEEP` = Cấp 1; còn lại theo chức danh (`LV_TT`); không rõ chức danh thì lấy cấp cao nhất đang xuất hiện. Ô trống thành "[Kênh] – Chưa phân cấp" và ẩn khỏi bộ lọc; phí và số HĐ không đổi. Tab hoa hồng vẫn tính theo cây gốc (`q0`).
+- Mỗi người chỉ hiện ở MỘT cấp (khối "Mỗi người chỉ nằm ở MỘT cấp duy nhất" trong `index.html`, chạy khi mở trang, ghi đè việc lấp cấp ở bước 2 trên): `VCD_KEEP` = Cấp 1; còn lại theo chức danh (`LV_TT`); không rõ chức danh thì lấy cấp cao nhất đang xuất hiện. Ô trống thành "[Kênh] – Chưa phân cấp" và ẩn khỏi bộ lọc; phí và số HĐ không đổi. Tab hoa hồng cũng tính theo cây này.
 - Online = đơn trong App (Cả 2, Chỉ DB, Chờ cấp). Offline = đơn ngoài App (Chỉ Capdon) và SME.
 - VCD/SBDD, BDD, BDM: quản lý tại thời điểm bán (đơn cấp tay: cây quản lý hiện tại). Tầng nhân sự suy ra từ chức danh.
 - Inforce: đại lý không bị khóa/nghỉ/xóa/từ chối và đã tuyển tới kỳ đó. Active: có >= 1 đơn trong tháng.

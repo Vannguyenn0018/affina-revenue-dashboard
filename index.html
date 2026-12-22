@@ -337,7 +337,7 @@ const q3ok=(()=>{const sx=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]
 // Dữ liệu gốc lấp ô cấp còn thiếu bằng người ở cấp lân cận nên một người có thể hiện ở 2-3 cấp. Khối này trả mỗi người về đúng cấp của họ:
 //  - người trong VCD_KEEP = Cấp 1; còn lại theo chức danh (LV_TT); chức danh không xác định thì lấy cấp cao nhất đang xuất hiện (Cấp 2 trước Cấp 3)
 //  - ô bị trống thành '… – Chưa phân cấp' (tự ẩn khỏi bộ lọc), phí và số HĐ của dòng không đổi
-// Tab hoa hồng (hhCalc) vẫn tính theo cây gốc, lưu ở x.q0 = [Cấp 3, Cấp 2, Cấp 1].
+// Tab hoa hồng (hhRow, hhCalc) cũng tính theo cây đã chuẩn hóa này.
 const LV_TT={2:['HEAD','GDPTKD','GDPTKD - HOBD','CD','SED','CẤP 1','BDD','SBDD','GĐKD CC','SD','MANAGER','CẤP 2','RMD','QUẢN LÝ TEAMLEAD'],1:['BDM','QLKD','QLKD CC','SM','TEAMLEAD','RMM','CẤP 3']};
 (function(){
  const QS=[null,'q1','q2','q3'],CI=[0,5,4,3],isV=v=>!v||/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(v),TL={},
@@ -347,7 +347,6 @@ const LV_TT={2:['HEAD','GDPTKD','GDPTKD - HOBD','CD','SED','CẤP 1','BDD','SBDD
  const ABC=dic.ch.indexOf('ABBank'),rows=[R,N,A].flat().filter(x=>x[0]!==ABC),seen=new Map(),memo=new Map(); // nhãn ABBank là chi nhánh, không phải người
  rows.forEach(x=>{for(let l=1;l<3;l++){const k=key(dic[QS[l]][x[CI[l]]]);if((seen.get(k)||0)<l)seen.set(k,l)}});
  const lvOf=v=>{let l=memo.get(v);if(l===undefined){const t=/\(([^()]*)\)(?:\s*·\d+)?\s*$/.exec(v);l=q3ok(v)?3:t&&TL[t[1].trim().toUpperCase()]||seen.get(key(v))||2;memo.set(v,l)}return l};
- R.forEach(x=>{x.q0=[x[5],x[4],x[3]]});
  rows.forEach(x=>{const cur=[0,1,2,3].map(l=>l?dic[QS[l]][x[CI[l]]]:null),ppl=cur.filter(v=>v&&!isV(v));
   for(let l=1;l<4;l++){if(!isV(cur[l])&&lvOf(cur[l])===l)continue;
    const v=l<3?ppl.find(p=>lvOf(p)===l):null; // Cấp 1 theo từng kênh đã chốt ở khối VCD_KEEP, không gán lại
@@ -518,58 +517,90 @@ function ovAll(){
  draw('c11',{type:'bar',data:{labels:Ys.map(String),datasets:Object.keys(cx).sort((a,b)=>Object.values(cx[b]).reduce((s,v)=>s+v,0)-Object.values(cx[a]).reduce((s,v)=>s+v,0)).map((k,i)=>({label:k,data:Ys.map(y=>cx[k][y]||0),backgroundColor:col[i%7]}))},options:{scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:fm}}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fm(c.raw)}}}}})}
 
 let hhs={k:'tot',d:-1};
+// ===== Quy tắc hoa hồng =====
+// Từ 01/11/2026: TB 710 (Core & Neo). Trước đó, từ H.cu.tu: TB 669/670/671 + thông báo Senior BDD (Core) và TB 672/673/674 (Neo).
+// Bảng tỷ lệ nằm trong dữ liệu mã hóa, không để trong mã nguồn: H.sp[sản phẩm]; H.nb[sản phẩm][nhà BH] = mức riêng theo nhà BH; H.cu = {tu, ch:{kênh:{sản phẩm:{nhà BH | '*'}}}} cho các tháng cũ.
+// Một dòng tỷ lệ = [mới, tái tục, hệ số G1, 'G1'|'G2', ghi chú, [0, cấp 1, cấp 2, cấp 3] tùy chọn; mỗi cấp là số hoặc [mới, tái tục]].
+// Mỗi người hưởng theo đúng một cấp (cây đã chuẩn hóa ở khối "Mỗi người chỉ nằm ở MỘT cấp"). Tab Hoa hồng và file Excel cùng dùng hhRow/hhCalc.
+const hhNk=s=>String(s||'').replace(/\s*·\d+\s*$/,'').replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+/g,' ').trim(),hhKey=s=>hhNk(s).toLowerCase(),hhOk=s=>!!s&&!/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(s),
+ // KPI tháng: trọng số [tuyển mới, active, phí G1], chỉ tiêu tuyển mới, trần số DSA active (chỉ tiêu active = 20% đội ngũ, không quá trần)
+ HKPI={1:{w:[.2,.2,.6],rec:10,cap:20},2:{w:[.1,.1,.8],rec:50,cap:100}},
+ // VCD từ năm thứ 2: [phí G1 từ, thưởng khi tái tục >=20%, thưởng khi tái tục >=60%]
+ HVCD=[[2e9,16e6,25e6],[1.7e9,14e6,2e7],[1.3e9,12e6,15e6],[825e6,1e7,12e6]],
+ // BHYT hộ gia đình, BHXH tự nguyện giữ chính sách riêng: [người bán, BDM, BDD]; r = tái tục, số = kỳ hạn (tháng) của đơn mới
+ HYT=[[/BHYT|y tế hộ gia đình/i,{r:[.014,.002,.001],3:[.025,.003,.001],6:[.025,.004,.002],12:[.033,.004,.002]}],[/BHXH|xã hội tự nguyện/i,{r:[.026,.003,.002],1:[.041,.005,.002],3:[.051,.006,.003],6:[.061,.007,.004],12:[.068,.008,.004]}]],
+ hhLv=(()=>{const m={};[...R,...A].forEach(x=>[[1,'q1',5],[2,'q2',4],[3,'q3',3]].forEach(([l,q,i])=>{const v=dic[q][x[i]];if(hhOk(v)){const k=hhKey(v);if(!(m[k]>=l))m[k]=l}}));return m})();
+// Khóa nhận thưởng của người bán i: DSA trùng tên với người khác thì tính riêng từng tài khoản, không cộng chung theo tên
+const hhDup=(()=>{const c={};AN.forEach((n,i)=>{if(A[i]){const k=hhKey(n);c[k]=(c[k]||0)+1}});return c})(),hhAK=i=>{const k=hhKey(AN[i]);return!A[i][6]&&hhDup[k]>1?k+'#'+i:k};
+// Thưởng của một hợp đồng: rate = tỷ lệ người bán, g1 = phí G1 quy đổi, g2[l-1] = thưởng quản lý cấp l, to[l] = người nhận ở cấp l
+const hhP=m=>{const H=D.hh;return!H?0:m>=H.from_ym?2:H.cu&&m>=H.cu.tu?1:0}; // 2 = TB 710, 1 = chính sách cũ, 0 = chưa có
+function hhRow(r){const H=D.hh,sp=dic.sp[r[2]],nb=dic.nbh[r[13]],phi=r[8],old=hhP(r[6])==1,tb=old?(H.cu.ch[dic.ch[r[0]]]||{})[sp]:H.nb&&H.nb[sp];let ru=tb&&(tb[nb]||tb['*'])||(old?null:H.sp[sp]);
+ if(!H.ch.includes(dic.ch[r[0]]))return{st:'Kênh ngoài chính sách'};if(r[10])return{st:'Chờ cấp, chưa tính'};
+ if(!ru){const y=HYT.find(([x])=>x.test(sp||''));if(!y)return{st:'Chưa có tỷ lệ thưởng'};const k=r[11]?'r':(/(\d+)\s*tháng/i.exec(sp)||[])[1],q=y[1][k];if(!q)return{st:'BHYT/BHXH mới, chưa rõ kỳ hạn'};ru=[q[0],q[0],0,'YT','',[0,q[1],q[2],0]]}
+ const sn=r[12]>=0?AN[r[12]]:null,tr=sn?A[r[12]][6]:0,L=tr?hhLv[hhKey(sn)]||tr:0,ov=ru[5]||H.ov,to=[null,dic.q1[r[5]],dic.q2[r[4]],dic.q3[r[3]]],g2=[0,0,0];
+ for(let l=1;l<=3;l++){if(!hhOk(to[l]))to[l]=ru[3]!='G1'&&sn&&L>=l||sn&&L==l?sn:null;const w=ov[l]||0;if(to[l]&&ru[3]!='G1'&&!(old&&to[l]===sn))g2[l-1]=phi*(Array.isArray(w)?w[r[11]?1:0]:w)} // TB 710: quản lý tự bán hưởng cả phần các cấp dưới mình còn trống; chính sách cũ: tự bán chỉ có thưởng sản phẩm
+ return{st:sn?'Đã tính':'Không rõ người bán',sn,L,to,g2,rate:sn?(r[11]?ru[1]:ru[0]):0,g1:ru[3]=='G1'?phi*ru[2]:0}}
 function hhCalc(m){
- const H=D.hh,P=H.sp,o={},sk={},nk=s=>String(s||'').replace(/\s*·\d+\s*$/,'').replace(/\s*\([^()]*\)\s*$/,'').replace(/\s+/g,' ').trim(),ok=s=>s&&!/^\(Chưa|Ban điều hành/.test(s);
- const get=(nm,lv)=>{const k=nk(nm).toLowerCase();let p=o[k];if(!p)p=o[k]={n:nk(nm),lv,own:0,spb:0,g2:0,g1:0,bm:{},td:0};if(lv>p.lv)p.lv=lv;return p};
- let sum=0,skip=0;
- FR.forEach(r=>{if(r[6]!=m||r[7]>cut||!H.ch.includes(dic.ch[r[0]]))return;const phi=r[8],sp=dic.sp[r[2]],ru=P[sp];
-  if(!ru){skip+=phi;sk[sp]=(sk[sp]||0)+phi;return}
-  sum+=phi;const sn=r[12]>=0?AN[r[12]]:null,tr=r[12]>=0?A[r[12]][6]:0,ch=[null,dic.q1[r.q0[0]],dic.q2[r.q0[1]],dic.q3[r.q0[2]]];
-  if(sn){const p=get(sn,tr);p.own+=phi;p.spb+=phi*(r[11]?ru[1]:ru[0])}
-  if(ru[3]=='G2'){for(let l=1;l<=3;l++){const ov=H.ov[l];if(ok(ch[l]))get(ch[l],l).g2+=phi*ov;else if(sn&&tr>=l)get(sn,tr).g2+=phi*ov}}
-  else{const g=phi*ru[2];for(let l=1;l<=3;l++)if(ok(ch[l]))get(ch[l],l).g1+=g;if(ok(ch[2])&&ok(ch[1])){const b=get(ch[2],2).bm,k=nk(ch[1]).toLowerCase();b[k]=(b[k]||0)+g}}});
- const vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,vn=D.scope&&D.scope.t?D.scope.t.replace(/\s*\([^()]*\)\s*$/,'').trim().toLowerCase():'',ai={};
- AN.forEach((n,i)=>{if(A[i])ai[nk(n).toLowerCase()]=A[i][6]});
+ const H=D.hh,o={},sk={},nk=hhNk,old=hhP(m)==1;
+ const get=(nm,lv,k=hhKey(nm))=>{let p=o[k];if(!p)p=o[k]={n:nk(nm),lv,own:0,spb:0,g2:0,g1:0,up:{},td:0,nt:''};if(lv>p.lv)p.lv=lv;return p};
+ let sum=0,skip=0,pend=0;
+ FR.forEach(r=>{if(r[6]!=m||r[7]>cut||!H.ch.includes(dic.ch[r[0]]))return;const phi=r[8],q=hhRow(r);
+  if(r[10]){pend+=phi;return}
+  if(!q.to){const sp=dic.sp[r[2]];skip+=phi;sk[sp]=(sk[sp]||0)+phi;return}
+  sum+=phi;if(q.sn){const p=get(q.sn,q.L,hhAK(r[12]));if(!q.L&&hhDup[hhKey(q.sn)]>1)p.nt='Trùng tên với người khác. Quản lý: '+([q.to[1],q.to[2],q.to[3]].filter(Boolean).map(hhNk)[0]||'chưa phân cấp');p.own+=phi;p.spb+=phi*q.rate}
+  const dn=new Set;for(let l=1;l<=3;l++)if(q.to[l]){const p=get(q.to[l],q.to[l]===q.sn?q.L:l);p.g2+=q.g2[l-1];if(q.g1&&!dn.has(p)){dn.add(p);p.g1+=q.g1}}
+  if(q.g1&&q.to[1]&&q.to[2]){const u=get(q.to[1],1).up,k=hhKey(q.to[2]);u[k]=(u[k]||0)+q.g1}});
+ const vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,vn=D.scope&&D.scope.t?D.scope.t.replace(/\s*\([^()]*\)\s*$/,'').trim().toLowerCase():'',ai={},st={};
+ AN.forEach((n,i)=>{if(!A[i])return;const k=hhKey(n);ai[k]=A[i][6]?hhLv[k]||A[i][6]:A[i][6];if(A[i][6]&&A[i][7]&&!(st[k]<=A[i][7]))st[k]=A[i][7]});
  const tl=[];(H.tt||[]).forEach(g=>{const rs=[];g.rows.forEach(r=>{const k=nk(r.n).toLowerCase(),lv=ai[k];
   if(vt!=9&&!(lv!=null&&lv<vt)&&k!=vn)return;rs.push({n:nk(r.n),lv:lv==null?0:lv,tien:r.tien,ghi:r.ghi});
   if(g.thang==m&&r.tien)get(r.n,lv==null?0:lv).td+=r.tien});
   tl.push({g,rs,tot:rs.reduce((a,r)=>a+r.tien,0)})});
- Object.values(o).forEach(p=>{p.kpi=null;p.sup=0;p.kb=0;p.tm=0;
-  if(p.lv==1){p.kpi=p.g1/H.tg[1];p.sup=Math.min(1,p.kpi)*H.sup;for(const[a,b]of H.kpib)if(p.kpi>=a){p.kb=b;break}}
-  else if(p.lv==2){p.kpi=p.g1/H.tg[2];p.sup=p.kpi>=.7?H.sup:p.kpi*H.sup;if(p.kpi>=.8)p.tm=Object.values(p.bm).filter(v=>v/H.tg[1]>=.8).length*H.team}
-  else if(p.lv==3)p.sup=p.g1*H.vcd;
-  p.tot=p.spb+p.g2+p.sup+p.kb+p.tm+p.td});
- return{o,sk,skip,sum,tl}}
+ // Đội ngũ DSA của từng quản lý: b đang hoạt động, a có hợp đồng đã cấp trong tháng, n tuyển mới
+ const tm={},sold=new Set;R.forEach(r=>{if(r[6]==m&&r[7]<=cut&&!r[10]&&r[12]>=0)sold.add(r[12])});
+ A.forEach((a,i)=>{if(a[6])return;[dic.q1[a[5]],dic.q2[a[4]]].forEach(v=>{if(!hhOk(v))return;const k=hhKey(v),t=tm[k]||(tm[k]={b:0,a:0,n:0});if(inB(a,m)){t.b++;if(sold.has(i))t.a++}if(a[7]==m&&!(a[11]>cut))t.n++})});
+ const rn={};N.forEach(x=>{if(x[6]!=m)return;const v=dic.q3[x[3]];if(!hhOk(v))return;const t=rn[hhKey(v)]||(rn[hhKey(v)]=[0,0]);t[0]+=x[7];if(x[8])t[1]+=x[7]});
+ const E=Object.entries(o);
+ E.forEach(([k,p])=>{p.kpi=p.kf=null;p.sup=p.kb=p.tm=0;const c=HKPI[p.lv];
+  if(c&&!(old&&!p.g1)){const t=p.dsa=tm[k]||{b:0,a:0,n:0};t.t=Math.min(.2*t.b,c.cap);p.kf=p.g1/H.tg[p.lv];p.kpi=c.w[0]*Math.min(1,t.n/c.rec)+c.w[1]*(t.t?Math.min(1,t.a/t.t):0)+c.w[2]*p.kf}
+  if(old&&p.lv&&p.kpi==null&&p.lv<3)return;
+  if(p.lv==1){p.sup=Math.min(1,p.kf)*H.sup;for(const[a,b]of H.kpib)if(p.kpi>=a-1e-9){p.kb=b;break}}
+  else if(p.lv==2){if(old)p.nt='Phí hỗ trợ BDD trước T11/2026 theo thỏa thuận riêng, chưa có trong dữ liệu';else p.sup=p.kpi>=.7-1e-9?H.sup:p.kpi*H.sup}
+  else if(p.lv==3){const s=st[k];if(!old&&(!s||m-s<12)){p.sup=p.g1*H.vcd;p.nt=s?'VCD năm đầu: '+P(H.vcd*100)+' phí G1':'Chưa rõ ngày vào làm, tạm tính như năm đầu'}
+   else{const t=rn[k],q=t&&t[0]?t[1]/t[0]:0,h=HVCD.find(x=>p.g1>=x[0]);if(q>=.2)p.kb=h?h[q>=(old&&m%12<5?.45:.6)?2:1]:p.g1>=6e8?p.g1/825e6*1e7:0;p.nt=(old?'Senior BDD':'VCD từ năm 2')+': tỷ lệ tái tục '+P(q*100)+', lương cứng chưa có trong dữ liệu'}}});
+ E.forEach(([k,p])=>{if(p.lv!=1||p.kpi==null||(old?p.g1<22e7:p.kpi<.8-1e-9))return;const u=Object.entries(p.up).sort((a,b)=>b[1]-a[1])[0],d=u&&o[u[0]];if(d&&d.lv==2&&(old||d.kpi>=.8-1e-9))d.tm+=H.team});
+ E.forEach(([,p])=>{p.tot=p.spb+p.g2+p.sup+p.kb+p.tm+p.td});
+ return{o,sk,skip,sum,pend,tl}}
 const hesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let hhall=0;
 function hhView(){
- const H=D.hh;if(!H)return;const m=focus,PM=LM,ok=m>=H.from_ym,T=['DSA/CTV','BDM','BDD','VCD'];
+ const H=D.hh;if(!H)return;const m=focus,PM=LM,ok=hhP(m),T=['DSA/CTV','BDM','BDD','VCD'];
  const vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,vn=D.scope&&D.scope.t?D.scope.t.replace(/\s*\([^()]*\)\s*$/,'').trim().toLowerCase():'';
  const side=c=>Object.entries(c.o).filter(([k,p])=>vt==9||p.lv<vt||k==vn);
- const c=ok?hhCalc(m):{o:{},sk:{},skip:0,sum:0,tl:[]},pc=ok&&PM>=H.from_ym?hhCalc(PM):null;
+ const c=ok?hhCalc(m):{o:{},sk:{},skip:0,sum:0,pend:0,tl:[]},pc=ok&&hhP(PM)?hhCalc(PM):null;
  const E=side(c),L=E.map(x=>x[1]),PL=pc?Object.fromEntries(side(pc)):{},PLv=Object.values(PL);
  const s=(f,A_=L)=>A_.reduce((a,p)=>a+f(p),0),ps=f=>pc?s(f,PLv):null;
  const asof=D.asof.split('-').reverse().join('/');
- $('#hhd').innerHTML=`Áp dụng TB 710/2026 từ 01/11/2026 · kênh Core Agency và Neo · <b>${lab(m)}${cut<31?' (tạm tính đến ngày '+cut+')':''}</b> · theo bộ lọc và tháng đang chọn ở thanh trên · dữ liệu đến ${asof}${vt==9?' · toàn công ty':' · phạm vi của bạn'} · <a href="#" id="hhgo">Xem công thức &amp; phần chưa tính được</a>`;
+ $('#hhd').innerHTML=`${ok==1?'Chính sách cũ (Core: TB 669, 670, 671; Neo: TB 672, 673, 674)':'Áp dụng TB 710/2026 từ 01/11/2026'} · kênh Core Agency và Neo · <b>${lab(m)}${cut<31?' (tạm tính đến ngày '+cut+')':''}</b> · theo bộ lọc và tháng đang chọn ở thanh trên · dữ liệu đến ${asof}${vt==9?' · toàn công ty':' · phạm vi của bạn'} · <a href="#" id="hhgo">Xem công thức &amp; phần chưa tính được</a>`;
  $('#hhgo').onclick=e=>{e.preventDefault();const x=$('#hhdef'),d=x.closest('details');d.open=true;x.scrollIntoView({behavior:'smooth',block:'start'})};
- if(!ok){$('#hhk').innerHTML='<div class="c ct-na" style="grid-column:1/-1">Chính sách hoa hồng 710/2026 áp dụng từ T11/2026. Hãy chọn tháng từ T11/2026 trở đi ở thanh trên.</div>';['#hhmix','#hht','#hhtd','#hhmore'].forEach(x=>$(x).innerHTML='');hhDefs(c,H);return}
+ if(!ok){$('#hhk').innerHTML='<div class="c ct-na" style="grid-column:1/-1">Chính sách hoa hồng 710/2026 áp dụng từ T11/2026. Các tháng trước theo chính sách cũ, riêng cho Core và Neo, và dữ liệu trang chưa có bảng tỷ lệ cũ nên chưa tính được. Hãy chọn tháng từ T11/2026 trở đi ở thanh trên.</div>';['#hhmix','#hht','#hhtd','#hhmore'].forEach(x=>$(x).innerHTML='');hhDefs(c,H);return}
  const dc=(a,b)=>b==null?`<span class="ch na">so ${lab(PM)} –</span>`:ch(dp(a,b),'so '+lab(PM)),card=(l,v,cs,ft,tip)=>`<div class="k"><div class="l">${l}</div><div class="v"${tip?` title="${tip}"`:''}>${v}</div><div class="cs">${cs}</div><div class="ft">${ft}</div></div>`;
  const tot=s(p=>p.tot),spb=s(p=>p.spb),g2=s(p=>p.g2),sup=s(p=>p.sup),kb=s(p=>p.kb),tm=s(p=>p.tm),td=s(p=>p.td),nn=L.filter(p=>p.tot>0).length,pt=ps(p=>p.tot),sh=v=>tot?P(v/tot*100):'–',tx=c.sum?tot/c.sum*100:0,ptx=pc&&pc.sum?pt/pc.sum*100:null,nct=c.tl.filter(x=>x.g.thang==m&&x.rs.length).length;
  $('#hhk').innerHTML=[
   card('Tổng hoa hồng ước tính',fm(tot),dc(tot,pt),`${I(nn)} người nhận · bình quân <b>${fm(nn?tot/nn:0)}</b>/người`,I(Math.round(tot))+' đ'),
   card('Thưởng sản phẩm (tự bán)',fm(spb),dc(spb,ps(p=>p.spb)),`<b>${sh(spb)}</b> tổng hoa hồng`,I(Math.round(spb))+' đ'),
-  card('Thưởng quản lý G2',fm(g2),dc(g2,ps(p=>p.g2)),`<b>${sh(g2)}</b> tổng hoa hồng · xe cơ giới…`,I(Math.round(g2))+' đ'),
+  card('Thưởng quản lý G2',fm(g2),dc(g2,ps(p=>p.g2)),`<b>${sh(g2)}</b> tổng hoa hồng · xe cơ giới, BHYT…`,I(Math.round(g2))+' đ'),
   card('Hỗ trợ/lương · KPI · đội ngũ',fm(sup+kb+tm),dc(sup+kb+tm,ps(p=>p.sup+p.kb+p.tm)),`Hỗ trợ <b>${fm(sup)}</b> · KPI tháng <b>${fm(kb)}</b> · Đội ngũ <b>${fm(tm)}</b>`,I(Math.round(sup+kb+tm))+' đ'),
   card('Thưởng thi đua đã chốt',fm(td),dc(td,ps(p=>p.td)),`${nct} chương trình chi trong ${lab(m)}`,I(Math.round(td))+' đ'),
-  card('Phí tính hoa hồng',fm(c.sum),dc(c.sum,pc?pc.sum:null),`Chưa tính được: <b>${fm(c.skip)}</b> · xem Định nghĩa &amp; quy tắc`,I(Math.round(c.sum))+' đ'),
+  card('Phí tính hoa hồng',fm(c.sum),dc(c.sum,pc?pc.sum:null),`Chờ cấp, chưa tính: <b>${fm(c.pend)}</b> · chưa có tỷ lệ: <b>${fm(c.skip)}</b>`,I(Math.round(c.sum))+' đ'),
   card('Hoa hồng / phí',P(tx),ptx==null?`<span class="ch na">so ${lab(PM)} –</span>`:ch(tx-ptx,'so '+lab(PM),1),`Tự bán <b>${P(c.sum?spb/c.sum*100:0)}</b> · quản lý &amp; hỗ trợ <b>${P(c.sum?(tot-spb)/c.sum*100:0)}</b> trên phí`)].join('');
  const SG=[['Thưởng sản phẩm',spb,'#d4157f'],['Thưởng QL G2',g2,'#1f4fd8'],['Hỗ trợ/lương',sup,'#0f9b6c'],['Thưởng KPI tháng',kb,'#f2a900'],['Thưởng đội ngũ',tm,'#7b61ff'],['Thưởng thi đua',td,'#6b7490']];
  $('#hhmix').innerHTML=`<div class="hmb">${SG.map(([n,v,col])=>v>0?`<i style="flex:${v};background:${col}" title="${n}: ${I(Math.round(v))} đ"></i>`:'').join('')}</div><div class="hml">${SG.map(([n,v,col])=>`<span><u style="background:${col}"></u>${n} <b>${fm(v)}</b> <em>${sh(v)}</em></span>`).join('')}</div>`;
- const cols=[['n','Nhân sự'],['lv','Cấp'],['own','Phí tự bán',1],['spb','Thưởng SP',1],['g2','Thưởng QL G2',1],['g1','Phí G1 quy đổi',1],['kpi','KPI (G1)',1],['sup','Hỗ trợ/lương',1],['kb','Thưởng KPI',1],['tm','Đội ngũ',1],['td','Thi đua',1],['tot','Tổng ước tính',1],['dl','So '+lab(PM),1]];
+ const cols=[['n','Nhân sự'],['lv','Cấp'],['own','Phí tự bán',1],['spb','Thưởng SP',1],['g2','Thưởng QL G2',1],['g1','Phí G1 quy đổi',1],['kf','KPI phí G1',1],['kpi','KPI tổng',1],['sup','Hỗ trợ/lương',1],['kb','Thưởng KPI',1],['tm','Đội ngũ',1],['td','Thi đua',1],['tot','Tổng ước tính',1],['dl','So '+lab(PM),1]];
  const k=hhs.k,pv=E.map(([kk,p])=>({...p,key:kk,dl:PL[kk]?dp(p.tot,PL[kk].tot):null}));
  pv.sort((a,b)=>typeof a[k]=='string'?a[k].localeCompare(b[k],'vi')*-hhs.d:((a[k]??-1e18)-(b[k]??-1e18))*hhs.d);
  const mx=Math.max(1,...pv.map(p=>p.tot)),top=hhall?pv:pv.slice(0,30);
- $('#hht').innerHTML='<table><thead><tr><th class="r">#</th>'+cols.map(([q,l,r])=>`<th class="${r?'r':'l'}" data-k="${q}">${l}${hhs.k==q?(hhs.d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr></thead><tbody>'+top.map((p,i)=>`<tr><td class="r" style="color:var(--mu)">${i+1}</td><td class="l">${hesc(p.n)}</td><td class="l">${T[p.lv]}</td><td class="r">${I(Math.round(p.own))}</td><td class="r">${I(Math.round(p.spb))}</td><td class="r">${I(Math.round(p.g2))}</td><td class="r">${p.lv?I(Math.round(p.g1)):'–'}</td><td class="r">${p.kpi==null?'–':`<span class="${p.kpi>=1?'tu':p.kpi<.7?'td':''}">${P(p.kpi*100)}</span>`}</td><td class="r">${I(Math.round(p.sup))}</td><td class="r">${I(Math.round(p.kb))}</td><td class="r">${I(Math.round(p.tm))}</td><td class="r">${p.td?I(Math.round(p.td)):'–'}</td><td class="r"><span class="bar" style="width:${p.tot/mx*60}px"></span><b>${I(Math.round(p.tot))}</b></td><td class="r">${tc(p.dl)}</td></tr>`).join('')+'</tbody></table>';
+ $('#hht').innerHTML='<table><thead><tr><th class="r">#</th>'+cols.map(([q,l,r])=>`<th class="${r?'r':'l'}" data-k="${q}">${l}${hhs.k==q?(hhs.d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr></thead><tbody>'+top.map((p,i)=>`<tr><td class="r" style="color:var(--mu)">${i+1}</td><td class="l"${p.nt?` title="${hesc(p.nt)}"`:''}>${hesc(p.n)}${p.nt?' *':''}</td><td class="l">${T[p.lv]}</td><td class="r">${I(Math.round(p.own))}</td><td class="r">${I(Math.round(p.spb))}</td><td class="r">${I(Math.round(p.g2))}</td><td class="r">${p.lv?I(Math.round(p.g1)):'–'}</td><td class="r">${p.kf==null?'–':P(p.kf*100)}</td><td class="r"${p.dsa?` title="Tuyển mới ${p.dsa.n}/${HKPI[p.lv].rec} · DSA có hợp đồng ${p.dsa.a}/${Math.ceil(p.dsa.t)} (đội ngũ ${p.dsa.b})"`:''}>${p.kpi==null?'–':`<span class="${p.kpi>=1?'tu':p.kpi<.7?'td':''}">${P(p.kpi*100)}</span>`}</td><td class="r">${I(Math.round(p.sup))}</td><td class="r">${I(Math.round(p.kb))}</td><td class="r">${I(Math.round(p.tm))}</td><td class="r">${p.td?I(Math.round(p.td)):'–'}</td><td class="r"><span class="bar" style="width:${p.tot/mx*60}px"></span><b>${I(Math.round(p.tot))}</b></td><td class="r">${tc(p.dl)}</td></tr>`).join('')+'</tbody></table>';
  $('#hhmore').innerHTML=pv.length>30?`<button class="ct-btn" id="hhmb" style="margin-top:8px">${hhall?'Chỉ xem top 30':'Xem tất cả '+I(pv.length)+' nhân sự'}</button>`:'';
  if($('#hhmb'))$('#hhmb').onclick=()=>{hhall=!hhall;hhView()};
  $('#hhtd').innerHTML=c.tl.map(({g,rs,tot})=>`<details class="ct-dc"${rs.length?' open':''}><summary>${hesc(g.ten)}<small>${hesc(g.so)} · ${g.thang!=null?'chi '+lab(g.thang):'chưa rõ tháng chi'} · ${rs.length?rs.length+' người · '+I(tot)+' đ':'không có ai trong phạm vi của bạn'}</small></summary>${rs.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th class="l">Nhân sự</th><th class="l">Cấp</th><th class="r">Thưởng (đ)</th><th class="l">Ghi chú</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${hesc(r.n)}</td><td>${T[r.lv]}</td><td class="r"><b>${I(r.tien)}</b></td><td>${hesc(r.ghi||'')}</td></tr>`).join('')}</tbody></table></div>`:''}</details>`).join('');
@@ -578,7 +609,7 @@ function hhView(){
 function hhDefs(c,H){
  const sk=Object.entries(c.sk).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<li>${hesc(n)}: ${I(Math.round(v))} đ</li>`).join(''),nt=[...new Set(Object.entries(H.sp).filter(([,v])=>v[4]).map(([n,v])=>`<li><b>${hesc(n)}</b>: ${hesc(v[4])}</li>`))].join('');
  $('#hhdef').style.display='';
- $('#hhdef').innerHTML=`<b>Hoa hồng ước tính (tab Hoa hồng) · Công thức đang dùng</b><ul><li>Thưởng sản phẩm = phí × tỷ lệ thưởng DSA của sản phẩm (bán mới/tái tục), áp cho mọi cấp khi tự bán.</li><li>Thưởng quản lý G2 (xe cơ giới…): BDM 2%, BDD 1%, VCD 0,5% phí của đội ngũ; quản lý tự bán nhận thêm phần của các cấp từ mình trở xuống.</li><li>Sản phẩm G1 (sức khỏe, tai nạn, du lịch): phí G1 quy đổi = phí × hệ số G1. BDM: hỗ trợ = G1/200 triệu × 20 triệu (tối đa 20 triệu) và thưởng KPI tháng 5/10/15 triệu khi KPI ≥100/150/200%. BDD: hỗ trợ 20 triệu khi KPI ≥70% (dưới đó theo %), mục tiêu 450 triệu; thưởng đội ngũ 2 triệu mỗi BDM trực tiếp khi cả hai ≥80%. VCD: 3% phí G1 quy đổi.</li></ul><b>Chưa tính / tạm tính</b><ul><li>KPI tháng ở đây chỉ lấy phí G1 quy đổi so với chỉ tiêu; chưa có tiêu chí tuyển dụng DSA và tỷ lệ active.</li><li>Chưa có thưởng quý, thưởng năm, thưởng phát triển quản lý cùng cấp, VCD từ năm thứ 2, chỉ tiêu BDD mới bổ nhiệm.</li><li>Chưa tính BHXH tự nguyện và BHYT (theo chính sách riêng), và các sản phẩm chưa có trong bảng thưởng. Phí dùng là phí đã thanh toán, có thể gồm VAT với một số sản phẩm.</li><li>Chỉ tính từ T11/2026; trước đó áp dụng chính sách cũ chưa đưa vào.</li>${nt}</ul>${sk?'<b>Phí chưa tính được hoa hồng ('+I(Math.round(c.skip))+' đ)</b><ul>'+sk+'</ul>':''}`;
+ $('#hhdef').innerHTML=`<b>Hoa hồng ước tính (tab Hoa hồng) · Công thức theo TB 710/2026</b><ul><li>Chỉ tính hợp đồng đã thanh toán và đã cấp. Mỗi người hưởng theo một cấp duy nhất.</li><li>Thưởng sản phẩm = phí × tỷ lệ thưởng DSA của sản phẩm (bán mới/tái tục), áp cho mọi cấp khi tự bán.</li><li>Thưởng quản lý G2 (xe cơ giới…): BDM 2%, BDD 1%, VCD 0,5% phí của đội ngũ; quản lý tự bán nhận thêm phần của các cấp từ mình trở xuống.</li><li>Sản phẩm G1 (sức khỏe, tai nạn, du lịch): phí G1 quy đổi = phí × hệ số G1.</li><li>KPI tổng tháng: BDM = 60% phí G1 (200 triệu) + 20% tuyển mới (10 DSA) + 20% active; BDD = 80% phí G1 (450 triệu) + 10% tuyển mới (50 DSA) + 10% active. Active là DSA có hợp đồng, chỉ tiêu 20% đội ngũ nhưng không quá 20 DSA (BDM) hoặc 100 DSA (BDD). Tuyển mới và active không vượt tỷ trọng của mình, phần phí G1 thì có thể vượt.</li><li>BDM: hỗ trợ = phí G1/200 triệu × 20 triệu (tối đa 20 triệu); thưởng 5/10/15 triệu khi KPI tổng ≥100/150/200%.</li><li>BDD: hỗ trợ 20 triệu khi KPI tổng ≥70% (dưới đó theo %); thưởng đội ngũ 2 triệu mỗi BDM trực tiếp khi cả hai có KPI tổng ≥80%.</li><li>VCD năm đầu: 3% phí G1 quy đổi. Từ năm thứ 2: thưởng theo mức phí G1 và tỷ lệ tái tục (từ 20% và từ 60%), lương cứng tính riêng. Người có dấu * có ghi chú khi rê chuột.</li><li>BHYT hộ gia đình, BHXH tự nguyện theo chính sách riêng: đơn tái tục BHYT 1,4% (BDM 0,2%, BDD 0,1%), BHXH 2,6% (BDM 0,3%, BDD 0,2%). Đơn mới cần biết kỳ hạn mới tính được.</li></ul><b>Chưa tính / tạm tính</b><ul><li>Chưa có thưởng quý, thưởng năm, thưởng phát triển quản lý cùng cấp, lương VCD, chỉ tiêu riêng cho BDD mới bổ nhiệm trực tiếp, thu hồi hợp đồng hủy và thuế.</li><li>Phí dùng là phí đã thanh toán, có thể gồm VAT với một số sản phẩm, trong khi chính sách tính trên phí trước thuế. Sản phẩm chưa có trong bảng thưởng thì chưa tính.</li><li>Khi đang lọc trang theo sản phẩm, kênh hoặc cấp, phí G1 chỉ gồm phần đang lọc nên KPI thấp hơn thực tế.</li><li>Khoản chưa rõ ngày sinh, giá trị xe hoặc loại hợp đồng dùng mức phổ biến của sản phẩm.</li>${nt}</ul>${H.cu?'<b>Các tháng từ '+lab(H.cu.tu)+' đến '+lab(H.from_ym-1)+' (chính sách cũ)</b><ul><li>Người bán: phí × tỷ lệ sản phẩm, quản lý tự bán cũng chỉ nhận phần này.</li><li>Core: chỉ sản phẩm chính tính KPI. BDM có hỗ trợ, thưởng KPI như trên; sản phẩm khác trả BDM, BDD theo % riêng. BDD nhận 2 triệu mỗi BDM đạt từ 220 triệu sản phẩm chính; phí hỗ trợ BDD theo thỏa thuận riêng nên chưa tính. Senior BDD: thưởng theo mức phí và tỷ lệ tái tục.</li><li>Neo: RMM, RMD nhận % phí của đội ngũ theo sản phẩm. Chưa tính khoản tách team và giới thiệu (IO, RE).</li></ul>':''}${sk?'<b>Phí chưa tính được hoa hồng ('+I(Math.round(c.skip))+' đ)</b><ul>'+sk+'</ul>':''}`;
 }
 function mixT(el,m,lim,extra){const bi=cm=='mom'?1:2,dl=o=>{const d=o[0][0]-o[bi][0];return(d>=0?'+':'−')+fm(Math.abs(d))};let L=[...m].filter(x=>x[1][0][0]||x[1][bi][0]).sort((a,b)=>b[1][0][0]-a[1][0][0]),tot=[0,1,2,3,4].map(i=>L.reduce((s,[,o])=>s+o[i][0],0));if(L.length>lim){const rest=L.slice(lim);L=L.slice(0,lim);L.push(['Còn lại ('+rest.length+')',[0,1,2,3,4].map(i=>[rest.reduce((s,[,o])=>s+o[i][0],0),0])])}
  const row=(k,o,s)=>`<tr class="${s||''}"><td>${k}</td><td>${fm(o[0][0])}</td><td><span class="bar" style="width:${tot[0]?o[0][0]/tot[0]*70:0}px"></span>${tot[0]?P(o[0][0]/tot[0]*100):'–'}</td><td>${tc(dp(o[0][0],o[1][0]))}</td><td>${tc(dp(o[0][0],o[2][0]))}</td><td>${dl(o)}</td><td>${fm(o[3][0])}</td><td>${tc(dp(o[3][0],o[4][0]))}</td></tr>`;
@@ -1011,15 +1042,10 @@ function drRows(){const [ym,d]=drYM(),k=DR.k,v=DR.v===''?null:+DR.v,S=R.filter(x
 // Gom ba kỳ (ngày / lũy kế tháng / cùng số ngày tháng trước) theo khóa kf
 function drBy(q,kf){const m=new Map;[q.day,q.mtd,q.lm].forEach((L,i)=>L.forEach(x=>{const t=kf(x);if(!m.has(t))m.set(t,[[],[],[]]);m.get(t)[i].push(x)}));return m}
 const drSort=(a,b)=>b.s[1].p-a.s[1].p||b.s[0].p-a.s[0].p||String(a.t).localeCompare(String(b.t),'vi');
-// Thưởng từng hợp đồng, cùng quy tắc với hhCalc (tab Hoa hồng): người bán theo tỷ lệ sản phẩm; G2 thưởng theo cấp; G1 quy đổi để tính KPI/hỗ trợ
-function drPay(r){const H=D.hh,ru=H.sp[dic.sp[r[2]]],ok=s=>s&&!/^\(Chưa|Chưa phân cấp|Ban điều hành/.test(s);
- if(!H.ch.includes(dic.ch[r[0]]))return{st:'Kênh ngoài chính sách'};if(!ru)return{st:'Chưa có tỷ lệ thưởng'};
- const sn=r[12]>=0&&AN[r[12]],tr=r[12]>=0?A[r[12]][6]:0,q=r.q0||[r[5],r[4],r[3]],ch=[dic.q1[q[0]],dic.q2[q[1]],dic.q3[q[2]]],o={st:sn?'Đã tính':'Không rõ người bán',rate:sn?(r[11]?ru[1]:ru[0]):0,g1:0,g2:[0,0,0]};
- if(ru[3]=='G2')o.g2=ch.map((c,i)=>ok(c)||sn&&tr>i?r[8]*H.ov[i+1]:0);else o.g1=r[8]*ru[2];return o}
 // Lương thưởng cả tháng của từng người; người xem theo cấp chỉ thấy mình và cấp dưới, như tab Hoa hồng
-function drStaff(q){const H=D.hh;if(!H||q.ym<H.from_ym)return null;const c=drWith(ym=>hhCalc(ym)),vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,me=drKey(D.scope&&D.scope.t),all=new Map(Object.entries(c.o).filter(([k,p])=>!/chưa phân cấp$/.test(k)&&(vt==9||p.lv<vt||k==me)));
- let keep=null;if(q.k&&q.v!==null){keep=new Set([drKey(dic[q.k][q.v])]);const lv=IX[q.k],low=['q3','q2','q1'].filter(j=>IX[j]>lv);
-  if(q.k!='ag')q.mtd.forEach(x=>{low.forEach(j=>keep.add(drKey(dic[j][x[IX[j]]])));if(x[12]>=0&&A[x[12]][6]<{q3:3,q2:2,q1:1}[q.k])keep.add(drKey(AN[x[12]]))})}
+function drStaff(q){const H=D.hh;if(!hhP(q.ym))return null;const c=drWith(ym=>hhCalc(ym)),vt=D.scope&&D.scope.tier!=null?D.scope.tier:9,me=drKey(D.scope&&D.scope.t),all=new Map(Object.entries(c.o).filter(([k,p])=>vt==9||p.lv<vt||k==me));
+ let keep=null;if(q.k&&q.v!==null){keep=new Set([q.k=='ag'?hhAK(q.v):drKey(dic[q.k][q.v])]);const lv=IX[q.k],low=['q3','q2','q1'].filter(j=>IX[j]>lv);
+  if(q.k!='ag')q.mtd.forEach(x=>{low.forEach(j=>keep.add(drKey(dic[j][x[IX[j]]])));if(x[12]>=0&&A[x[12]][6]<{q3:3,q2:2,q1:1}[q.k])keep.add(hhAK(x[12]))})}
  else if(q.k){const L=new Set(drPeople(q.k).map(o=>drKey(o.t)));keep=q.k=='ag'?new Set([...all].filter(([,p])=>p.own>0).map(([k])=>k)):L}
  return{all,vt,list:[...all].filter(([k,p])=>(!keep||keep.has(k))&&(p.tot>0||p.own>0||p.g1>0)).map(([,p])=>p).sort((a,b)=>b.tot-a.tot),H}}
 // Ghi .xlsx tối giản (zip không nén), không cần thư viện ngoài. Ô: chuỗi/số hoặc [giá trị, kiểu, công thức]
@@ -1089,19 +1115,21 @@ function drBook(){const q=drRows(),{ym,d,k,v,S,name}=q,dv=DR.d.split('-').revers
   ratio('Tăng / giảm so tháng trước',12,'Phí lũy kế tháng','Phí cùng số ngày tháng trước',1);C.push(['Phí đơn mới',15,3,1,r=>r.s[1].nw],['Phí đơn tái tục',15,3,1,r=>r.s[1].tt],['DSA/CTV đang hoạt động',12,3,1,r=>r.ds.b],['DSA/CTV có HĐ trong tháng',12,3,1,r=>r.ds.a]);
   ratio('Tỷ lệ DSA/CTV có HĐ',11,'DSA/CTV có HĐ trong tháng','DSA/CTV đang hoạt động');C.push(['Tuyển mới trong tháng',11,3,1,r=>r.ds.n]);
   if(st&&lv<=st.vt){C.push(['Phí G1 quy đổi',16,3,1,r=>r.pay?r.pay.g1:0]);if(lv<3){C.push(['Chỉ tiêu phí G1 quy đổi',16,3,1,r=>r.z?0:H.tg[lv]]);ratio('% KPI phí',10,'Phí G1 quy đổi','Chỉ tiêu phí G1 quy đổi');C.push(['Còn thiếu để đạt 100%',16,3,1,(r,n)=>{const a=drCol(C.findIndex(c=>c[0]=='Phí G1 quy đổi'))+n,b=drCol(C.findIndex(c=>c[0]=='Chỉ tiêu phí G1 quy đổi'))+n;return[r.z?0:Math.max(0,H.tg[lv]-(r.pay?r.pay.g1:0)),`MAX(0,${b}-${a})`]}])}
+   if(lv<3)C.push(['KPI tổng (phí, tuyển mới, active)',12,5,0,r=>r.pay&&r.pay.kpi!=null&&r.pay.lv==lv?r.pay.kpi:'']);
    C.push(['Lương thưởng tạm tính',17,3,1,r=>r.pay?r.pay.tot:0])}
   sheets.push(drTable(DRL[j].split(' · ')[0]+' - '+DRL[j].split(' · ')[1].replace('/',' '),DRL[j].toUpperCase()+' · '+dv,sub,C,LV[j],2))});
  // --- 3) Người bán ---
  if(lvls.includes('ag')){let i=0;const {C,ratio}=mk([['STT',6,12,0,()=>++i],['Họ tên',30,0,0,r=>r.z?'Không rõ người bán':r.t],['Cấp',11,0,0,r=>r.z?'':T[A[r.id][6]]],['Kênh',18,0,0,r=>r.z?'':dic.ch[A[r.id][0]]],['Cấp 2 phụ trách',28,0,0,r=>r.z?'':clean(dic.q2[A[r.id][4]])],['Cấp 3 phụ trách',28,0,0,r=>r.z?'':clean(dic.q1[A[r.id][5]])],['Tháng vào làm',11,0,0,r=>r.z||!A[r.id][7]?'':lab(A[r.id][7])],...base]);
   ratio('Tăng / giảm so tháng trước',12,'Phí lũy kế tháng','Phí cùng số ngày tháng trước',1);C.push(['Phí đơn mới',15,3,1,r=>r.s[1].nw],['Phí đơn tái tục',15,3,1,r=>r.s[1].tt]);
-  if(st){const w=new Map;q.mtd.forEach(x=>{const p=drPay(x);if(x[12]>=0&&p.rate)w.set(x[12],(w.get(x[12])||0)+x[8]*p.rate)});C.push(['Thưởng sản phẩm tự bán',16,3,1,r=>w.get(r.id)||0])}
+  if(st){const w=new Map;q.mtd.forEach(x=>{const p=hhRow(x);if(x[12]>=0&&p.rate)w.set(x[12],(w.get(x[12])||0)+x[8]*p.rate)});C.push(['Thưởng sản phẩm tự bán',16,3,1,r=>w.get(r.id)||0])}
   sheets.push(drTable('Người bán','NGƯỜI BÁN CÓ DOANH SỐ THÁNG NÀY HOẶC THÁNG TRƯỚC · '+dv,sub,C,LV.ag,2))}
  // --- 4) Lương thưởng ---
- if(st){let i=0;const C=[['STT',6,12,0,()=>++i],['Họ tên',30,0,0,p=>p.n],['Cấp',11,0,0,p=>T[p.lv]],['Phí tự bán',16,3,1,p=>p.own],['Phí G1 quy đổi',16,3,1,p=>p.lv?p.g1:0],['Chỉ tiêu phí G1',16,3,0,p=>p.kpi==null?'':H.tg[p.lv]],['% KPI phí',10,5,0,(p,n)=>p.kpi==null?'':[p.kpi,`E${n}/F${n}`]],
-   ['Thưởng sản phẩm tự bán',16,3,1,p=>p.spb],['Thưởng quản lý (G2)',15,3,1,p=>p.g2],['Hỗ trợ / lương theo KPI',16,3,1,p=>p.sup],['Thưởng KPI tháng',15,3,1,p=>p.kb],['Thưởng đội ngũ',15,3,1,p=>p.tm],['Thưởng thi đua',15,3,1,p=>p.td],['TỔNG TẠM TÍNH',18,10,1,(p,n)=>[p.tot,`SUM(H${n}:M${n})`]]];
+ if(st){let i=0;const C=[['STT',6,12,0,()=>++i],['Họ tên',30,0,0,p=>p.n],['Cấp',11,0,0,p=>T[p.lv]],['Phí tự bán',16,3,1,p=>p.own],['Phí G1 quy đổi',16,3,1,p=>p.lv?p.g1:0],['Chỉ tiêu phí G1',16,3,0,p=>p.kpi==null?'':H.tg[p.lv]],['% KPI phí',10,5,0,(p,n)=>p.kpi==null?'':[p.kf,`E${n}/F${n}`]],
+   ['DSA tuyển mới',10,3,0,p=>p.dsa?p.dsa.n:''],['DSA có HĐ đã cấp',10,3,0,p=>p.dsa?p.dsa.a:''],['Chỉ tiêu DSA có HĐ',10,3,0,p=>p.dsa?p.dsa.t:''],['KPI TỔNG',10,5,0,(p,n)=>{const c=HKPI[p.lv];return c?[p.kpi,`${c.w[2]}*G${n}+${c.w[0]}*MIN(1,H${n}/${c.rec})+${c.w[1]}*IF(J${n}>0,MIN(1,I${n}/J${n}),0)`]:''}],
+   ['Thưởng sản phẩm tự bán',16,3,1,p=>p.spb],['Thưởng quản lý (G2)',15,3,1,p=>p.g2],['Hỗ trợ / lương theo KPI',16,3,1,p=>p.sup],['Thưởng KPI tháng',15,3,1,p=>p.kb],['Thưởng đội ngũ',15,3,1,p=>p.tm],['Thưởng thi đua',15,3,1,p=>p.td],['TỔNG TẠM TÍNH',18,10,1,(p,n)=>[p.tot,`SUM(L${n}:Q${n})`]],['Ghi chú',46,0,0,p=>p.nt]];
   sheets.push(drTable('Lương thưởng','LƯƠNG THƯỞNG TẠM TÍNH THÁNG '+(ym%12+1)+'/'+Math.floor(ym/12)+' · đến '+dv,sub+' · mỗi người tính trên toàn bộ doanh số tháng của mình',C,st.list,2))}
  // --- 5) Chi tiết hợp đồng cả tháng (kèm thưởng từng đơn để đối chiếu) ---
- {const L=q.mtd.map(x=>({x,c:lsCells(lsRow(x)),p:st?drPay(x):null})).sort((a,b)=>b.x[7]-a.x[7]||b.x[8]-a.x[8]),wd=LSH.map(h=>({'Ngày thanh toán':12,'Số HĐ':25,'Số HĐ gộp':8,'Khách hàng':28,'Phí (đ)':15,'Người bán':28,'VCD':26,'BDD/SBDD':26,'BDM':26,'Sản phẩm':24}[h]||14)),
+ {const L=q.mtd.map(x=>({x,c:lsCells(lsRow(x)),p:st?hhRow(x):null})).sort((a,b)=>b.x[7]-a.x[7]||b.x[8]-a.x[8]),wd=LSH.map(h=>({'Ngày thanh toán':12,'Số HĐ':25,'Số HĐ gộp':8,'Khách hàng':28,'Phí (đ)':15,'Người bán':28,'VCD':26,'BDD/SBDD':26,'BDM':26,'Sản phẩm':24}[h]||14)),
    C=[['Trong ngày',9,0,0,r=>r.x[7]==d?'x':''],...LSH.map((h,i)=>[h,wd[i],h=='Ngày thanh toán'?9:3,h=='Phí (đ)'?1:0,r=>h=='Ngày thanh toán'?dser+r.x[7]:/^(VCD|BDD|BDM)/.test(h)?clean(r.c[i]):r.c[i]])],f=drCol(1+LSH.indexOf('Phí (đ)'));
   if(st){const rc=drCol(C.length+1);C.push(['Tình trạng tính thưởng',20,0,0,r=>r.p.st],['Tỷ lệ thưởng',9,5,0,r=>r.p.rate||''],['Thưởng người bán',15,3,1,(r,n)=>r.p.rate?[r.x[8]*r.p.rate,`${f}${n}*${rc}${n}`]:0],['Phí G1 quy đổi',15,3,1,r=>r.p.g1||0]);
    [1,2,3].filter(l=>l<=st.vt).forEach(l=>C.push(['Thưởng G2 cho '+T[l],14,3,1,r=>r.p.g2?r.p.g2[l-1]:0]))}
@@ -1115,12 +1143,12 @@ function drBook(){const q=drRows(),{ym,d,k,v,S,name}=q,dv=DR.d.split('-').revers
  {const W=[],p=(a,b)=>{const r=[[a,b?11:7],[b||'',11]];r.ht=b?Math.max(16,Math.ceil(b.length/105)*15.5):20;W.push(r)};W.push([['CÁCH TÍNH VÀ PHẦN CÒN THIẾU',1]],[]);p('Số liệu');
   p('Mốc thời gian','Ngày thanh toán (đơn chờ cấp: ngày nộp). Tháng trước so cùng số ngày. Tăng / giảm để trống khi tháng trước bằng 0.');p('Phí','Phí khách đã thanh toán, có thể gồm VAT với một số sản phẩm. Phí chờ cấp là ảnh chụp hiện tại nên không so với tháng trước.');
   p('Phân cấp','Mỗi hợp đồng gắn với quản lý lúc bán, theo đúng danh sách ở ô lọc cấp trên trang. Phần không thuộc ai trong danh sách nằm ở dòng "'+drOT+'".');p('DSA/CTV có HĐ','Người có ít nhất 1 hợp đồng trong tháng. Khác với "Active" trên trang, vì trang có thể tính theo đăng nhập.');
-  if(st){W.push([]);p('Lương thưởng (TB 710/2026)');p('Phạm vi áp dụng','Chỉ kênh '+H.ch.join(', ')+'. Cùng công thức với tab Hoa hồng. Là số tạm tính trên phí đến ngày báo cáo, gồm cả đơn chờ cấp, chưa phải số chi trả.');p('Thưởng sản phẩm tự bán','Phí × tỷ lệ thưởng của sản phẩm (bán mới hoặc tái tục). Xem từng đơn ở sheet Chi tiết HĐ.');p('Ô quản lý còn trống','Phần thưởng quản lý của ô "Chưa phân cấp" không chi cho ai nên không có trong file này. Tab Hoa hồng vẫn cộng phần đó, vì vậy tổng ở tab có thể cao hơn.');p('Thưởng quản lý (G2)','Phần trăm phí của đội ngũ: '+[1,2,3].map(l=>T[l]+' '+(H.ov[l]*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%').join(', ')+'.');
-   p('Phí G1 quy đổi và KPI','Phí × hệ số của sản phẩm. Chỉ tiêu tháng: BDM '+I(H.tg[1])+' đ, BDD '+I(H.tg[2])+' đ. Chỉ tiêu tính trọn tháng, nên % KPI giữa tháng thấp là bình thường.');p('Hỗ trợ / lương','BDM: % KPI × '+I(H.sup)+' đ, tối đa '+I(H.sup)+' đ. BDD: đủ '+I(H.sup)+' đ khi KPI từ 70%, dưới đó nhân theo % KPI. VCD: '+(H.vcd*100).toLocaleString('vi-VN')+'% phí G1 quy đổi.');
-   p('Thưởng KPI tháng (BDM)',[...H.kpib].reverse().map(([a,b])=>'từ '+Math.round(a*100)+'%: '+I(b)+' đ').join('; ')+'.');p('Thưởng đội ngũ (BDD)',I(H.team)+' đ cho mỗi BDM trực tiếp đạt từ 80%, khi BDD cũng đạt từ 80%.');
-   W.push([]);p('Chưa tính, cần bổ sung khi chốt lương');p('KPI','Mới tính theo phí. Chưa có tiêu chí tuyển dụng và tỷ lệ hoạt động.');p('Các khoản khác','Chưa có thưởng quý, thưởng năm, thưởng phát triển quản lý, khấu trừ và thuế.');
-   const sk=new Map;q.mtd.forEach(x=>{const y=drPay(x);if(y.st!='Đã tính'){const t=y.st+' · '+(y.st[0]=='K'&&y.st[1]=='ê'?dic.ch[x[0]]:dic.sp[x[2]]);sk.set(t,(sk.get(t)||0)+x[8])}});if(sk.size){W.push([]);p('Phí tháng chưa tính được thưởng');[...sk].sort((a,b)=>b[1]-a[1]).forEach(([t,x])=>p(t,I(x)+' đ'))}}
-  else{W.push([]);p('Lương thưởng');p('Không có trong file này',!H?'Tài khoản này không có dữ liệu chính sách hoa hồng.':'Chính sách hoa hồng trên trang chỉ áp dụng từ '+lab(H.from_ym)+'.')}
+  if(st){W.push([]);p('Lương thưởng ('+(hhP(ym)==1?'chính sách cũ, trước T11/2026':'TB 710/2026')+')');if(hhP(ym)==1)p('Khác với phần dưới','Tháng này theo chính sách cũ. Core: chỉ sản phẩm chính tính KPI (cột Phí G1 quy đổi), sản phẩm khác trả BDM, BDD theo % riêng (cột G2); BDD nhận 2 triệu mỗi BDM đạt từ 220 triệu, phí hỗ trợ BDD theo thỏa thuận riêng nên chưa tính. Neo: RMM, RMD nhận % phí đội ngũ theo sản phẩm (cột G2), chưa có khoản tách team và giới thiệu. Quản lý tự bán chỉ nhận thưởng sản phẩm.');p('Phạm vi áp dụng','Chỉ kênh '+H.ch.join(', ')+'. Cùng công thức với tab Hoa hồng. Là số tạm tính trên phí đến ngày báo cáo, chưa phải số chi trả. Chỉ tính hợp đồng đã thanh toán và đã cấp, đơn chờ cấp để riêng. Mỗi người hưởng theo một cấp duy nhất.');p('Thưởng sản phẩm tự bán','Phí × tỷ lệ thưởng của sản phẩm (bán mới hoặc tái tục). Xem từng đơn ở sheet Chi tiết HĐ.');p('Ô quản lý còn trống','Phần thưởng quản lý của ô "Chưa phân cấp" không chi cho ai.');p('Thưởng quản lý (G2)','Phần trăm phí của đội ngũ: '+[1,2,3].map(l=>T[l]+' '+(H.ov[l]*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%').join(', ')+'. Quản lý tự bán nhận thêm phần của các cấp dưới mình. BHYT hộ gia đình và BHXH tự nguyện dùng tỷ lệ riêng, đơn tái tục tính được, đơn mới cần kỳ hạn.');
+   p('Phí G1 quy đổi và KPI','Phí × hệ số của sản phẩm. Chỉ tiêu tháng: BDM '+I(H.tg[1])+' đ, BDD '+I(H.tg[2])+' đ. Chỉ tiêu tính trọn tháng, nên % KPI giữa tháng thấp là bình thường.');p('KPI tổng','BDM: 60% phí G1 + 20% tuyển mới (10 DSA) + 20% DSA có hợp đồng (20% đội ngũ, tối đa 20 DSA). BDD: 80% phí G1 + 10% tuyển mới (50 DSA) + 10% DSA có hợp đồng (20% đội ngũ, tối đa 100 DSA). Hai phần sau không vượt quá tỷ trọng, phần phí thì có thể vượt.');p('Hỗ trợ / lương','BDM: % KPI phí × '+I(H.sup)+' đ, tối đa '+I(H.sup)+' đ. BDD: đủ '+I(H.sup)+' đ khi KPI tổng từ 70%, dưới đó nhân theo % KPI tổng. VCD năm đầu: '+(H.vcd*100).toLocaleString('vi-VN')+'% phí G1 quy đổi. VCD từ năm thứ 2: thưởng theo mức phí G1 và tỷ lệ tái tục, nằm ở cột Thưởng KPI tháng, chưa gồm lương cứng.');
+   p('Thưởng KPI tháng (BDM)','Theo KPI tổng: '+[...H.kpib].reverse().map(([a,b])=>'từ '+Math.round(a*100)+'%: '+I(b)+' đ').join('; ')+'.');p('Thưởng đội ngũ (BDD)',I(H.team)+' đ cho mỗi BDM trực tiếp có KPI tổng từ 80%, khi BDD cũng đạt từ 80%.');
+   W.push([]);p('Chưa tính, cần bổ sung khi chốt lương');p('BDD mới bổ nhiệm trực tiếp','Chính sách cho chỉ tiêu thấp hơn ở 3 tháng đầu (200, 300, 400 triệu). Dữ liệu không ghi ai thuộc diện này nên đang dùng 450 triệu.');p('Các khoản khác','Chưa có thưởng quý, thưởng năm, thưởng phát triển quản lý cùng cấp, lương VCD, thu hồi hợp đồng hủy và thuế.');
+   const sk=new Map;q.mtd.forEach(x=>{const y=hhRow(x);if(y.st!='Đã tính'){const t=y.st+' · '+(y.st[0]=='K'&&y.st[1]=='ê'?dic.ch[x[0]]:dic.sp[x[2]]);sk.set(t,(sk.get(t)||0)+x[8])}});if(sk.size){W.push([]);p('Phí tháng chưa tính được thưởng');[...sk].sort((a,b)=>b[1]-a[1]).forEach(([t,x])=>p(t,I(x)+' đ'))}}
+  else{W.push([]);p('Lương thưởng');p('Không có trong file này',!H?'Tài khoản này không có dữ liệu chính sách hoa hồng.':'Chính sách hoa hồng trên trang chỉ áp dụng từ '+lab(H.from_ym)+'. Các tháng trước theo chính sách cũ, dữ liệu trang chưa có bảng tỷ lệ cũ.')}
   sheets.push({name:'Cách tính',w:[44,110],rows:W})}
  return{sheets,name}}
 function drExport(){const {sheets,name}=drBook(),a=document.createElement('a');a.href=URL.createObjectURL(drXlsx(sheets));
