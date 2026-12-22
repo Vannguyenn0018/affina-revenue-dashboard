@@ -142,6 +142,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 #td .ct-cc.live b{background:#fff;color:var(--g1)}#td .ct-cc.live b::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
 #td .ct-aws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
 #td .ct-aws>.aw{display:flex;flex-direction:column;background:var(--sf);border-radius:20px;padding:22px 24px;box-shadow:0 1px 2px rgba(20,30,70,.05),0 10px 28px -14px rgba(20,30,70,.22)}#td .ct-aws>.aw:has(details[open]){grid-column:1/-1}
+#td .ct-cc .ln,#td .aw .ln{display:block;position:relative;padding-left:15px}#td .ct-cc .ln::before,#td .aw .ln::before{content:'';position:absolute;left:1px;top:.68em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.65}#td .ct-cc .ln+.ln,#td .aw .ln+.ln{margin-top:4px}
 #td .aw .mdl{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;margin-bottom:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf))}#td .aw .mdl svg{width:23px;height:23px}
 #td .aw h4{margin:0 0 6px;font-size:17px;line-height:1.35;font-weight:700}#td .aw p{margin:0 0 14px;font-size:14px;color:var(--mu);line-height:1.6}
 #td .aw .so{margin-bottom:14px;font-size:12.5px;color:var(--mu)}
@@ -283,7 +284,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <div class="ct-p" id="ct-p-st">
  <div class="ct-sth"><h3>Chương trình thi đua</h3><span id="ct-csn"></span></div>
  <div class="ct-cts" id="ct-cs"></div>
- <div id="ct-spw"><div class="ct-sth"><h3 id="ct-sph"></h3><span>Theo chính sách thu nhập mới, không phải chương trình thi đua</span></div>
+ <div id="ct-spw"><div class="ct-sth"><h3 id="ct-sph"></h3><span>Theo chính sách thu nhập mới</span></div>
  <div class="ct-aws" id="ct-sp" style="margin-bottom:34px"></div></div>
  <div class="ct-sth"><h3>Đã trao thưởng</h3><span>Kết quả các thi đua đã chốt</span></div>
  <div class="ct-aws" id="ct-dcw"></div>
@@ -847,7 +848,7 @@ function ctView(){
  ctPrep();const sc=D.scope&&D.scope.t;
  $('#ct-sub').textContent='Thi đua'+(CT?` · CLB Tinh Hoa đã chốt ${CT.meta.thang.length}/12 tháng · còn ${ctDays(CT_HAN)} ngày`:'')+(sc?' · '+sc:'');
  const live=ctLive();
- $('#ct-live').innerHTML=live.map(x=>`<li class="g"><b>${ctE(x.tieude)}</b> · ${ctE(x.nhan.split('·')[0].trim().toLowerCase())}${x.ket_thuc?` · còn ${ctDays(ctEnd(x))} ngày`:''}. ${ctE(String(x.noidung).split(/(?<=\.)\s/)[0])}</li>`).join('');
+ $('#ct-live').innerHTML=live.map(x=>`<li class="g"><b>${ctE(x.tieude)}</b> · ${ctE(x.nhan.split('·')[0].trim().toLowerCase())}${x.ket_thuc?` · còn ${ctDays(ctEnd(x))} ngày`:''}. ${ctE(String(x.noidung).split(/\n|(?<=\.)\s/)[0])}</li>`).join('');
  $('#ct-live').style.display=live.length&&cts.p!='st'?'':'none';
  ({jr:ctJourney,st:ctNgan,hf:ctHof})[cts.p]()}
 // ---------- CLB Tinh Hoa ----------
@@ -916,6 +917,9 @@ function ctTable(){
 function ctTop(rows,fmt,sub,max){return rows.length?`<table><tbody>${rows.map((r,i)=>`<tr><td class="l rk fit">${i+1}</td><td class="l"><div class="ct-who"><b>${ctE(r.n)}</b>${sub?`<span>${sub(r)}</span>`:''}</div></td><td class="l mh" style="width:40%"><span class="ct-hb" style="width:${Math.max(2,(r.v||0)/(max||1)*100)}%"></span></td><td class="fit"><b>${fmt(r)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="ct-na">Chưa có dữ liệu trong kỳ này</div>'}
 // ---------- Thi đua ngắn hạn: chương trình (CTM.dangdien) + đã trao thưởng (CTM.dachot) ----------
 // ket_thuc chỉ có ngày thì tính đến hết ngày đó
+// Mỗi câu một dòng (góp ý của CEO 22/12): tách theo dấu xuống dòng hoặc sau dấu chấm câu
+const CT_GHEP=/quy đổi|bổ trợ|chỉ tiêu|doanh số|nhân thọ|hợp đồng|sản phẩm|bảo hiểm|giới thiệu|đăng ký|tái tục|đội ngũ|quản lý|trực tiếp|tư vấn|tinh hoa/gi; // từ ghép không ngắt khi xuống dòng
+const ctLn=s=>String(s||'').split(/\n+|(?<=[.!?])\s+(?=\p{Lu})/u).filter(Boolean).map(t=>`<span class="ln">${ctE(t.trim().replace(/\.$/,'').replace(/(\d) (?=\p{L})/gu,'$1\u00a0').replace(/(\d)–(?=\d)/g,'$1\u2060–\u2060').replace(CT_GHEP,m=>m.replace(' ','\u00a0')))}</span>`).join('');
 function ctEnd(x){const s=String(x.ket_thuc||'');return s?new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T23:59:59':s):null}
 function ctLive(){const now=new Date();return((CTM||{}).dangdien||[]).filter(x=>!x.ket_thuc||ctEnd(x)>=now)}
 function ctLeft(x){const e=ctEnd(x);if(!e)return'Đang diễn ra';const h=Math.floor((e-new Date())/36e5);if(e<new Date())return'Đã kết thúc';return h<1?'Còn dưới 1 giờ':'Còn '+[h>=24?Math.floor(h/24)+' ngày':'',h%24?h%24+' giờ':''].filter(Boolean).join(' ')}
@@ -923,12 +927,12 @@ const CT_CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  CT_PPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6"/></svg>',ctRec=s=>/tuyển|thêm bạn/i.test(s||'');
 function ctNgan(){const L=(CTM||{}).dangdien||[],on=ctLive(),all=[...on,...L.filter(x=>!on.includes(x))];
  $('#ct-csn').textContent=on.length?on.length+' chương trình đang diễn ra':all.length?'Hiện không có chương trình nào đang diễn ra':'';
- $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${ctRec(x.nhan)?' rec':''}${on.includes(x)?' live':''}">${ctRec(x.nhan)?CT_PPL:CT_CUP}<small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
+ $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${ctRec(x.nhan)?' rec':''}${on.includes(x)?' live':''}">${ctRec(x.nhan)?CT_PPL:CT_CUP}<small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctLn(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
  ctSp();ctDc()}
 // Chính sách thưởng mới (CTM.chinhsach = {tu:'YYYY-MM-DD', the:[{doituong,tieude,noidung,nguon}]}); không có thì ẩn cả khối
 function ctSp(){const c=(CTM||{}).chinhsach,L=(c||{}).the||[];$('#ct-spw').style.display=L.length?'':'none';if(!L.length)return;
  const d=c.tu.split('-').reverse().join('/');$('#ct-sph').textContent=(new Date(c.tu+'T00:00:00')>new Date()?'Thưởng mới từ ':'Đang áp dụng từ ')+d;
- $('#ct-sp').innerHTML=L.map(x=>`<div class="aw"><span class="dt">${ctE(x.doituong)}</span><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><div class="so">${ctE(x.nguon)}</div></div>`).join('')}
+ $('#ct-sp').innerHTML=L.map(x=>`<div class="aw"><span class="dt">${ctE(x.doituong)}</span><h4>${ctE(x.tieude)}</h4><p>${ctLn(x.noidung)}</p><div class="so">${ctE(x.nguon)}</div></div>`).join('')}
 // ---------- Bảng xếp hạng nhanh theo ngày, tuần, tháng (nằm trong Vinh danh & Xếp hạng) ----------
 const ctKey={BDD:r=>dic.q2[r[4]],BDM:r=>dic.q1[r[5]],DSA:r=>r[12]>=0?D.an[r[12]]:null};
 function ctShort(){const d0=new Date(D.asof+'T00:00:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
@@ -966,7 +970,7 @@ function ctDc(){const el=$('#ct-dcw'),L=(CTM||{}).dachot||[];if(!L.length){el.in
   if(x.bang){const t=x.bang,nr=new Set(t.so||[]);b=`<div class="tw" style="margin-top:8px"><table><thead><tr>${t.cot.map((c,i)=>`<th class="${nr.has(i)?'':'l'}">${ctE(c)}</th>`).join('')}</tr></thead><tbody>${t.dong.map(r=>`<tr>${r.map((v,i)=>`<td class="${nr.has(i)?'':'l'}">${nr.has(i)?ctN(v):ctE(i==2?ctTC(v):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   else if(x.cohort){const W=Object.values(x.cohort).flatMap(c=>c.dong.filter(r=>r.ok));b=W.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th class="l">Người đạt</th><th>Doanh thu</th><th class="l">Người giới thiệu</th></tr></thead><tbody>${W.map(r=>`<tr><td class="l">${ctE(ctTC(r.ten))}</td><td>${ctN(r.DT)}</td><td class="l">${ctE(ctTC(r.ngt))}</td></tr>`).join('')}</tbody></table></div>`:''}
   const li=[...(x.thele||[]),...(x.ketqua||[]).slice(0,2)];
-  return`<div class="aw"><span class="mdl">${ctRec(x.tieude)?CT_PPL:CT_CUP}</span><h4>${ctE(x.tieude)}</h4><p>${ctE(x.tomtat)}</p><div class="so">${ctE(x.so)}</div>${li.length||b?`<details><summary>Thể lệ và kết quả</summary>${li.length?`<ul>${li.map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`:''}</div>`}).join('')}
+  return`<div class="aw"><span class="mdl">${ctRec(x.tieude)?CT_PPL:CT_CUP}</span><h4>${ctE(x.tieude)}</h4><p>${ctLn(x.tomtat)}</p><div class="so">${ctE(x.so)}</div>${li.length||b?`<details><summary>Thể lệ và kết quả</summary>${li.length?`<ul>${li.map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`:''}</div>`}).join('')}
 function ctHof(){cts.l=cts.hl;$$('#ct-hfl button').forEach(b=>b.classList.toggle('on',b.dataset.l==cts.hl));ctShort();ctVd();const m=mapa(focus,cut),lv=cts.hl,ABC=dic.ch.indexOf('ABBank'),ok=i=>A[i][0]!=ABC,kf={BDD:i=>dic.q2[A[i][4]],BDM:i=>dic.q1[A[i][5]],DSA:i=>D.an[i]}[lv],g=new Map,gt=k=>{let o=g.get(k);if(!o)g.set(k,o={n:ctNm(k),b:0,a:0,p:0,nw:0,ny:0});return o};
  m.base.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const o=gt(k);o.b++;const s=m.act.get(i);if(s){o.a++;o.p+=s.p}});
  if(lv!='DSA')FA.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const x=A[i][7];if(x==focus)gt(k).nw++;if(x>=J&&x<=focus)gt(k).ny++});
