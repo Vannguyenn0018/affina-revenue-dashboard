@@ -14,6 +14,7 @@
 - VCD/SBDD, BDD, BDM: quản lý tại thời điểm bán (đơn cấp tay: cây quản lý hiện tại). Tầng nhân sự suy ra từ chức danh.
 - Inforce: đại lý không bị khóa/nghỉ/xóa/từ chối và đã tuyển tới kỳ đó. Active: có >= 1 đơn trong tháng.
   Thâm niên M1 = tháng tạo mã, M4+ từ tháng thứ 4. Productivity = phí / đại lý active. Bộ lọc sản phẩm chỉ tác động production.
+- Tài khoản test (tên có chữ "test", hoặc nằm trong `TEST_TK` ở `index.html`) và tài khoản Nháp không tính vào inforce.
 - Tái tục: gộp theo hợp đồng + người được BH, tính theo tháng hết hạn, chỉ tính tháng đã đủ cửa sổ 30 ngày.
 - Bộ lọc: số trong ngoặc / cột phải = số HĐ trong năm đang chọn; chọn cấp trên thì cấp dưới tự thu hẹp.
 - Manpower (tab Đội ngũ): Inforce đầu kỳ = inforce cuối tháng trước; Tuyển mới = đại lý có tháng tạo mã = tháng báo cáo; Chấm dứt = đầu kỳ + tuyển mới − inforce cuối kỳ; Δ = tăng/giảm inforce so với đầu kỳ; % chấm dứt = chấm dứt ÷ đầu kỳ. Lũy kế năm = tuyển mới từ đầu năm; Năm trước = tuyển mới cả năm trước.
