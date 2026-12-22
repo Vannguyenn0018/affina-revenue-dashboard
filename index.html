@@ -92,7 +92,7 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 #td .ct-p{display:none}#td .ct-p.on{display:block}
 #td .ct-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
 #td .ct-sb{margin:2px 0 8px;font-size:13px;color:var(--mu)}
-#td .ct-modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 16px}
+#td .ct-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
 #td .ct-modes button{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;transition:.15s}
 #td .ct-modes button:hover{border-color:var(--ac)}
 #td .ct-modes b{display:block;font-size:16px;font-weight:800}#td .ct-modes small{display:block;font-size:12.5px;font-weight:500;color:var(--mu);margin-top:2px}
@@ -131,6 +131,15 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 #td .ct-mo{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px}
 #td .ct-mo button{border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:inherit;font-weight:600;font-size:11.5px;border-radius:8px;padding:3px 9px;cursor:pointer}#td .ct-mo button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 #td .ct-na{padding:22px 10px;text-align:center;color:var(--mu);font-size:12.5px;line-height:1.6}
+#td .ct-sth{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}#td .ct-sth h3{margin:0;font-size:17px;font-weight:800}#td .ct-sth span{font-size:12.5px;color:var(--mu)}
+#td .ct-cts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+#td .ct-cc{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:20px 22px;color:#fff;background:linear-gradient(135deg,#c20d74,#dc2a9c)}#td .ct-cc.rec{background:linear-gradient(135deg,#5526cf,#9440e6)}
+#td .ct-cc small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}#td .ct-cc h4{margin:6px 0;font-size:20px;line-height:1.25;font-weight:800}#td .ct-cc p{margin:0 0 14px;font-size:13.5px;line-height:1.55}
+#td .ct-cc b{margin-top:auto;background:rgba(255,255,255,.18);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700}
+#td .ct-aws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}#td .ct-aws>.c{margin:0}#td .ct-aws>.c:has(details[open]){grid-column:1/-1}
+#td .ct-aws h4{margin:0 0 4px;font-size:15px}#td .ct-aws p{margin:0 0 6px;font-size:13px;color:var(--mu);line-height:1.5}#td .ct-aws .so{font-size:12px;color:var(--mu)}
+#td .ct-aws details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--ink);font-size:12.5px}
+@media(max-width:900px){#td .ct-aws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){#td .ct-cts,#td .ct-aws{grid-template-columns:minmax(0,1fr)}}
 #td details.c ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--ink);font-size:12.5px}
 #td .ct-dc{margin-top:10px;border-top:1px solid var(--ln);padding-top:10px}#td .ct-dc summary{font-weight:600;color:var(--ink);cursor:pointer;font-size:13px}#td .ct-dc summary small{font-weight:500;color:var(--mu);margin-left:6px}
 #dr{border:0;border-radius:14px;padding:18px 20px;width:min(420px,94vw);background:var(--sf);color:var(--ink);box-shadow:0 12px 40px rgba(10,20,60,.3)}#dr::backdrop{background:rgba(10,15,30,.55)}
@@ -244,7 +253,8 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 <div class="kh ct-sb" id="ct-sub">Thi đua</div>
 <div class="ct-modes" id="ct-mode">
  <button class="on" data-p="jr"><span><b>CLB Tinh Hoa</b><small>Hành trình du lịch Trung Quốc · chạy cả năm</small></span></button>
- <button data-p="hf"><span><b>Vinh danh &amp; Xếp hạng</b><small>Top bán hàng theo ngày, tuần, tháng · vinh danh HR · thi đua đã chốt</small></span></button>
+ <button data-p="st"><span><b>Thi đua ngắn hạn</b><small>Chương trình đang diễn ra · kết quả đã trao thưởng</small></span></button>
+ <button data-p="hf"><span><b>Vinh danh &amp; Xếp hạng</b><small>Top bán hàng theo ngày, tuần, tháng · vinh danh HR</small></span></button>
 </div>
 <ul class="ins" id="ct-live"></ul>
 
@@ -261,6 +271,13 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
   <li>Chỉ tính tháng đã chốt bonus; % KPI Core/TSA lấy từ file bonus, Neo tính theo phí cả nhánh. Từ T11 theo chính sách 710 (phí G1 quy đổi) nên % thấp hơn. % hành trình = 50% × (tháng ≥70% ÷ 3) + 50% × (TB ÷ 50%). Tạm tính, chốt theo DA.</li></ul></details>
 </div>
 
+<div class="ct-p" id="ct-p-st">
+ <div class="ct-sth"><h3>Chương trình thi đua</h3><span id="ct-csn"></span></div>
+ <div class="ct-cts" id="ct-cs"></div>
+ <div class="ct-sth"><h3>Đã trao thưởng</h3><span>Kết quả các thi đua đã chốt</span></div>
+ <div class="ct-aws" id="ct-dcw"></div>
+</div>
+
 <div class="ct-p" id="ct-p-hf">
  <div class="ct-top"><div class="kh" style="margin:0" id="ct-hft"></div>
  <div class="ct-sw"><label>Xem theo cấp</label><div class="seg" id="ct-hfl"><button class="on" data-l="BDD">BDD</button><button data-l="BDM">BDM</button><button data-l="DSA">DSA/CTV</button></div></div></div>
@@ -275,7 +292,6 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
  </div>
  <div class="c" id="ct-vd"></div>
  <div class="ct-g2" id="ct-hof"></div>
- <div class="c" id="ct-dcw"></div>
 </div>
 <div id="ct-mdl"><div class="bx"><img id="ct-mimg" alt="Ảnh vinh danh"><div class="ac"><button id="ct-mcl" type="button">Đóng</button><a id="ct-dl" download>Tải PNG</a></div></div></div>
 </section>
@@ -811,10 +827,10 @@ function ctView(){
  }
  ctPrep();const sc=D.scope&&D.scope.t;
  $('#ct-sub').textContent='Thi đua'+(CT?` · CLB Tinh Hoa đã chốt ${CT.meta.thang.length}/12 tháng · còn ${ctDays(CT_HAN)} ngày`:'')+(sc?' · '+sc:'');
- const now=new Date(),live=CTM?(CTM.dangdien||[]).filter(x=>!x.ket_thuc||new Date(x.ket_thuc)>=now):[];
- $('#ct-live').innerHTML=live.map(x=>`<li class="g"><b>${ctE(x.tieude)}</b> · ${ctE(x.nhan.split('·')[0].trim().toLowerCase())}${x.ket_thuc?` · còn ${ctDays(new Date(x.ket_thuc))} ngày`:''}. ${ctE(String(x.noidung).split(/(?<=\.)\s/)[0])}</li>`).join('');
- $('#ct-live').style.display=live.length?'':'none';
- ({jr:ctJourney,st:ctShort,hf:ctHof})[cts.p]()}
+ const live=ctLive();
+ $('#ct-live').innerHTML=live.map(x=>`<li class="g"><b>${ctE(x.tieude)}</b> · ${ctE(x.nhan.split('·')[0].trim().toLowerCase())}${x.ket_thuc?` · còn ${ctDays(ctEnd(x))} ngày`:''}. ${ctE(String(x.noidung).split(/(?<=\.)\s/)[0])}</li>`).join('');
+ $('#ct-live').style.display=live.length&&cts.p!='st'?'':'none';
+ ({jr:ctJourney,st:ctNgan,hf:ctHof})[cts.p]()}
 // ---------- CLB Tinh Hoa ----------
 function ctFilNote(){const e=$('#ct-fn');if(!e)return;if(!ctFilOn()){e.style.display='none';return}
  const n=['gd','tp','cv'].map(g=>ctRows(g).length+'/'+((g=='cv'?CT&&CT.d693:CT&&CT[g])||[]).length);
@@ -879,7 +895,16 @@ function ctTable(){
   :ctPNG({k:'CLB TINH HOA · HÀNH TRÌNH TRUNG QUỐC',t:`Vinh danh ${g=='gd'?'BDD':'BDM'} · CLB Tinh Hoa`,s:`Từ mốc 50% hành trình · số chốt ${ctThg(CU)}`,rows:all.filter(r=>r.j>=50).slice(0,CT_SUAT[g]).map(r=>({n:r.ten,m:`${r.kenh} · ${r.n_dat70} tháng ≥70% · TB ${ctPc(r.kpi_tb)}`,v:r.j+'%'})),f:`${g}-vinh-danh-T${CU}`})}
 // ---------- bảng top gọn (dùng cho Ngắn hạn, Hall of Fame) ----------
 function ctTop(rows,fmt,sub,max){return rows.length?`<table><tbody>${rows.map((r,i)=>`<tr><td class="l rk fit">${i+1}</td><td class="l"><div class="ct-who"><b>${ctE(r.n)}</b>${sub?`<span>${sub(r)}</span>`:''}</div></td><td class="l mh" style="width:40%"><span class="ct-hb" style="width:${Math.max(2,(r.v||0)/(max||1)*100)}%"></span></td><td class="fit"><b>${fmt(r)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="ct-na">Chưa có dữ liệu trong kỳ này</div>'}
-// ---------- Ngắn hạn ----------
+// ---------- Thi đua ngắn hạn: chương trình (CTM.dangdien) + đã trao thưởng (CTM.dachot) ----------
+// ket_thuc chỉ có ngày thì tính đến hết ngày đó
+function ctEnd(x){const s=String(x.ket_thuc||'');return s?new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T23:59:59':s):null}
+function ctLive(){const now=new Date();return((CTM||{}).dangdien||[]).filter(x=>!x.ket_thuc||ctEnd(x)>=now)}
+function ctLeft(x){const e=ctEnd(x);if(!e)return'Đang diễn ra';const h=Math.floor((e-new Date())/36e5);if(e<new Date())return'Đã kết thúc';return h<1?'Còn dưới 1 giờ':'Còn '+[h>=24?Math.floor(h/24)+' ngày':'',h%24?h%24+' giờ':''].filter(Boolean).join(' ')}
+function ctNgan(){const L=(CTM||{}).dangdien||[],on=ctLive(),all=[...on,...L.filter(x=>!on.includes(x))];
+ $('#ct-csn').textContent=on.length?on.length+' chương trình đang diễn ra':all.length?'Hiện không có chương trình nào đang diễn ra':'';
+ $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${/tuyển/i.test(x.nhan||'')?' rec':''}"><small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
+ ctDc()}
+// ---------- Bảng xếp hạng nhanh theo ngày, tuần, tháng (nằm trong Vinh danh & Xếp hạng) ----------
 const ctKey={BDD:r=>dic.q2[r[4]],BDM:r=>dic.q1[r[5]],DSA:r=>r[12]>=0?D.an[r[12]]:null};
 function ctShort(){const d0=new Date(D.asof+'T00:00:00'),mon=new Date(d0);mon.setDate(d0.getDate()-((d0.getDay()+6)%7));
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),f=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),kf=ctKey[cts.l],g=new Map;
@@ -896,7 +921,7 @@ function ctShort(){const d0=new Date(D.asof+'T00:00:00'),mon=new Date(d0);mon.se
  const fmt=r=>byN?I(r.c)+' đơn':fm(r.p),sub=r=>byN?fm(r.p)+' phí':I(r.c)+' đơn';
  $('#ct-stb').innerHTML=ctTop(rows,fmt,sub,rows[0]&&rows[0].v);
  $('#ct-stx').onclick=()=>ctPNG({k:'XẾP HẠNG NHANH · AFFINA',t:`Top ${lvn} · ${per.replace(/ \(.*/,'')}`,s:`Xếp theo ${byN?'số đơn':'phí bảo hiểm'}`,rows:rows.map(r=>({n:r.n,m:sub(r),v:fmt(r)})),f:`top-${lvn.replace('/','-')}-${cts.k}-${byN?'don':'phi'}`})}
-// ---------- Hall of Fame: vinh danh HR + 4 bảng tính từ dữ liệu + thi đua đã chốt ----------
+// ---------- Hall of Fame: vinh danh HR + 4 bảng tính từ dữ liệu ----------
 function ctVd(){const el=$('#ct-vd'),V=((CTM||{}).vinhdanh||{}).thang||[];
  if(!V.length){el.innerHTML=`<h3>Vinh danh tháng (HR)</h3><div class="ct-na">${CT_HOWM}</div>`;return}
  cts.vm=Math.min(cts.vm,V.length-1);const m=V[cts.vm],cnt={BDD:new Map,BDM:new Map};
@@ -911,12 +936,13 @@ function ctVd(){const el=$('#ct-vd'),V=((CTM||{}).vinhdanh||{}).thang||[];
  $$('#ct-vd .ct-mo button').forEach(b=>b.onclick=()=>{cts.vm=+b.dataset.i;ctVd()});
  if($('#ct-vx'))$('#ct-vx').onclick=()=>ctPNG({t:`Vinh danh BDD · tháng ${m.thang}`,s:'Top BDD theo thư vinh danh HR',k:'VINH DANH THÁNG · HR',rows:m.bdd.map((r,i)=>({n:r.ten,m:`Top ${i+1} BDD`,v:ctTr(r.ds)})),f:`vinh-danh-bdd-${m.thang.replace('/','-')}`});
  if($('#ct-vx2'))$('#ct-vx2').onclick=()=>ctPNG({t:`Vinh danh BDM · tháng ${m.thang}`,s:'Top BDM theo thư vinh danh HR',k:'VINH DANH THÁNG · HR',rows:m.bdm.map((r,i)=>({n:r.ten,m:`Top ${i+1} BDM${r.ghi?' · '+r.ghi:''}`,v:ctTr(r.ds)})),f:`vinh-danh-bdm-${m.thang.replace('/','-')}`})}
-function ctDc(){const el=$('#ct-dcw'),L=(CTM||{}).dachot||[];if(!L.length){el.style.display='none';return}el.style.display='';
- el.innerHTML=`<h3>Thi đua đã chốt</h3><div class="d">Kết quả các chương trình đã trao thưởng</div>`+L.map(x=>{let b='';
+function ctDc(){const el=$('#ct-dcw'),L=(CTM||{}).dachot||[];if(!L.length){el.innerHTML='<div class="c ct-na" style="grid-column:1/-1">Chưa có chương trình nào chốt kết quả.</div>';return}
+ el.innerHTML=L.map(x=>{let b='';
   if(x.bang){const t=x.bang,nr=new Set(t.so||[]);b=`<div class="tw" style="margin-top:8px"><table><thead><tr>${t.cot.map((c,i)=>`<th class="${nr.has(i)?'':'l'}">${ctE(c)}</th>`).join('')}</tr></thead><tbody>${t.dong.map(r=>`<tr>${r.map((v,i)=>`<td class="${nr.has(i)?'':'l'}">${nr.has(i)?ctN(v):ctE(i==2?ctTC(v):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   else if(x.cohort){const W=Object.values(x.cohort).flatMap(c=>c.dong.filter(r=>r.ok));b=W.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th class="l">Người đạt</th><th>Doanh thu</th><th class="l">Người giới thiệu</th></tr></thead><tbody>${W.map(r=>`<tr><td class="l">${ctE(ctTC(r.ten))}</td><td>${ctN(r.DT)}</td><td class="l">${ctE(ctTC(r.ngt))}</td></tr>`).join('')}</tbody></table></div>`:''}
-  return`<details class="ct-dc"><summary>${ctE(x.tieude)}<small>${ctE(x.so)} · ${ctE(x.tomtat)}</small></summary>${(x.thele||x.ketqua||[]).length?`<ul>${[...(x.thele||[]),...(x.ketqua||[]).slice(0,2)].map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`}).join('')}
-function ctHof(){cts.l=cts.hl;$$('#ct-hfl button').forEach(b=>b.classList.toggle('on',b.dataset.l==cts.hl));ctShort();ctVd();ctDc();const m=mapa(focus,cut),lv=cts.hl,ABC=dic.ch.indexOf('ABBank'),ok=i=>A[i][0]!=ABC,kf={BDD:i=>dic.q2[A[i][4]],BDM:i=>dic.q1[A[i][5]],DSA:i=>D.an[i]}[lv],g=new Map,gt=k=>{let o=g.get(k);if(!o)g.set(k,o={n:ctNm(k),b:0,a:0,p:0,nw:0,ny:0});return o};
+  const li=[...(x.thele||[]),...(x.ketqua||[]).slice(0,2)];
+  return`<div class="c"><h4>${ctE(x.tieude)}</h4><p>${ctE(x.tomtat)}</p><div class="so">${ctE(x.so)}</div>${li.length||b?`<details><summary>Thể lệ và kết quả</summary>${li.length?`<ul>${li.map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`:''}</div>`}).join('')}
+function ctHof(){cts.l=cts.hl;$$('#ct-hfl button').forEach(b=>b.classList.toggle('on',b.dataset.l==cts.hl));ctShort();ctVd();const m=mapa(focus,cut),lv=cts.hl,ABC=dic.ch.indexOf('ABBank'),ok=i=>A[i][0]!=ABC,kf={BDD:i=>dic.q2[A[i][4]],BDM:i=>dic.q1[A[i][5]],DSA:i=>D.an[i]}[lv],g=new Map,gt=k=>{let o=g.get(k);if(!o)g.set(k,o={n:ctNm(k),b:0,a:0,p:0,nw:0,ny:0});return o};
  m.base.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const o=gt(k);o.b++;const s=m.act.get(i);if(s){o.a++;o.p+=s.p}});
  if(lv!='DSA')FA.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const x=A[i][7];if(x==focus)gt(k).nw++;if(x>=J&&x<=focus)gt(k).ny++});
  const L=[...g.values()],kl=lab(focus)+(cut<31?' (MTD)':'');
