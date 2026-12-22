@@ -131,15 +131,23 @@ body[data-cm=mom] .ch.bm,body[data-cm=yoy] .ch.by{box-shadow:0 0 0 1.5px current
 #td .ct-mo{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px}
 #td .ct-mo button{border:1px solid var(--ln);background:var(--sf);color:var(--mu);font:inherit;font-weight:600;font-size:11.5px;border-radius:8px;padding:3px 9px;cursor:pointer}#td .ct-mo button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 #td .ct-na{padding:22px 10px;text-align:center;color:var(--mu);font-size:12.5px;line-height:1.6}
-#td .ct-sth{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}#td .ct-sth h3{margin:0;font-size:17px;font-weight:800}#td .ct-sth span{font-size:12.5px;color:var(--mu)}
-#td .ct-cts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
-#td .ct-cc{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:20px 22px;color:#fff;background:linear-gradient(135deg,#c20d74,#dc2a9c)}#td .ct-cc.rec{background:linear-gradient(135deg,#5526cf,#9440e6)}
-#td .ct-cc small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}#td .ct-cc h4{margin:6px 0;font-size:20px;line-height:1.25;font-weight:800}#td .ct-cc p{margin:0 0 14px;font-size:13.5px;line-height:1.55}
-#td .ct-cc b{margin-top:auto;background:rgba(255,255,255,.18);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700}
-#td .ct-aws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}#td .ct-aws>.c{margin:0}#td .ct-aws>.c:has(details[open]){grid-column:1/-1}
-#td .ct-aws h4{margin:0 0 4px;font-size:15px}#td .ct-aws p{margin:0 0 6px;font-size:13px;color:var(--mu);line-height:1.5}#td .ct-aws .so{font-size:12px;color:var(--mu)}
-#td .ct-aws details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--ink);font-size:12.5px}
-@media(max-width:900px){#td .ct-aws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){#td .ct-cts,#td .ct-aws{grid-template-columns:minmax(0,1fr)}}
+#td .ct-sth{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin:26px 2px 14px}#td .ct-sth h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.3px}#td .ct-sth span{font-size:14px;color:var(--mu)}
+#td .ct-cts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:34px}
+#td .ct-cc{--g1:#d90f8c;--g2:#f03cc0;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;border-radius:24px;padding:28px 30px;color:#fff;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.24),transparent 42%),linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 14px 34px -12px color-mix(in srgb,var(--g1) 60%,transparent)}
+#td .ct-cc.rec{--g1:#5f2bd8;--g2:#a548f0}
+#td .ct-cc>svg{position:absolute;right:-14px;bottom:-22px;width:150px;height:150px;opacity:.16;transform:rotate(-10deg);pointer-events:none}
+#td .ct-cc>:not(svg){position:relative}
+#td .ct-cc small{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}#td .ct-cc h4{margin:8px 0 10px;font-size:25px;line-height:1.25;font-weight:700;letter-spacing:-.4px;text-wrap:balance}#td .ct-cc p{margin:0 0 22px;font-size:15px;line-height:1.6;max-width:56ch}
+#td .ct-cc b{display:inline-flex;align-items:center;gap:8px;margin-top:auto;background:rgba(255,255,255,.2);border-radius:99px;padding:8px 18px;font-size:14.5px;font-weight:700}
+#td .ct-cc.live b{background:#fff;color:var(--g1)}#td .ct-cc.live b::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+#td .ct-aws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:20px}
+#td .ct-aws>.aw{display:flex;flex-direction:column;background:var(--sf);border-radius:20px;padding:22px 24px;box-shadow:0 1px 2px rgba(20,30,70,.05),0 10px 28px -14px rgba(20,30,70,.22)}#td .ct-aws>.aw:has(details[open]){grid-column:1/-1}
+#td .aw .mdl{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;margin-bottom:14px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--sf))}#td .aw .mdl svg{width:23px;height:23px}
+#td .aw h4{margin:0 0 6px;font-size:17px;line-height:1.35;font-weight:700}#td .aw p{margin:0 0 14px;font-size:14px;color:var(--mu);line-height:1.6}
+#td .aw .so{margin-bottom:14px;font-size:12.5px;color:var(--mu)}
+#td .aw details{margin-top:auto;padding-top:12px;border-top:1px solid var(--ln)}#td .aw summary{list-style:none;color:var(--ac);font-size:13.5px}#td .aw summary::-webkit-details-marker{display:none}#td .aw summary::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}#td .aw details[open] summary::after{transform:translateY(1px) rotate(225deg)}
+#td .aw details ul{margin:12px 0 0;padding-left:18px;display:grid;gap:5px;color:var(--ink);font-size:13.5px}#td .aw td{color:var(--ink)}
+@media(max-width:1000px){#td .ct-aws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){#td .ct-cts,#td .ct-aws{grid-template-columns:minmax(0,1fr);gap:14px}#td .ct-cc{padding:22px;border-radius:20px}#td .ct-cc h4{font-size:21px}#td .ct-cc p{font-size:14px}#td .ct-cc>svg{width:110px;height:110px}}
 #td details.c ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--ink);font-size:12.5px}
 #td .ct-dc{margin-top:10px;border-top:1px solid var(--ln);padding-top:10px}#td .ct-dc summary{font-weight:600;color:var(--ink);cursor:pointer;font-size:13px}#td .ct-dc summary small{font-weight:500;color:var(--mu);margin-left:6px}
 #dr{border:0;border-radius:14px;padding:18px 20px;width:min(420px,94vw);background:var(--sf);color:var(--ink);box-shadow:0 12px 40px rgba(10,20,60,.3)}#dr::backdrop{background:rgba(10,15,30,.55)}
@@ -900,9 +908,11 @@ function ctTop(rows,fmt,sub,max){return rows.length?`<table><tbody>${rows.map((r
 function ctEnd(x){const s=String(x.ket_thuc||'');return s?new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T23:59:59':s):null}
 function ctLive(){const now=new Date();return((CTM||{}).dangdien||[]).filter(x=>!x.ket_thuc||ctEnd(x)>=now)}
 function ctLeft(x){const e=ctEnd(x);if(!e)return'Đang diễn ra';const h=Math.floor((e-new Date())/36e5);if(e<new Date())return'Đã kết thúc';return h<1?'Còn dưới 1 giờ':'Còn '+[h>=24?Math.floor(h/24)+' ngày':'',h%24?h%24+' giờ':''].filter(Boolean).join(' ')}
+const CT_CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 3.4 4M17 6h3v1a4 4 0 0 1-3.4 4M12 15v4M8 20h8"/></svg>',
+ CT_PPL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6"/></svg>',ctRec=s=>/tuyển|thêm bạn/i.test(s||'');
 function ctNgan(){const L=(CTM||{}).dangdien||[],on=ctLive(),all=[...on,...L.filter(x=>!on.includes(x))];
  $('#ct-csn').textContent=on.length?on.length+' chương trình đang diễn ra':all.length?'Hiện không có chương trình nào đang diễn ra':'';
- $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${/tuyển/i.test(x.nhan||'')?' rec':''}"><small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
+ $('#ct-cs').innerHTML=all.map(x=>`<article class="ct-cc${ctRec(x.nhan)?' rec':''}${on.includes(x)?' live':''}">${ctRec(x.nhan)?CT_PPL:CT_CUP}<small>${ctE(x.nhan)}</small><h4>${ctE(x.tieude)}</h4><p>${ctE(x.noidung)}</p><b>${ctLeft(x)}</b></article>`).join('')||'<div class="c ct-na" style="grid-column:1/-1;margin:0">Chưa có chương trình thi đua ngắn hạn nào.</div>';
  ctDc()}
 // ---------- Bảng xếp hạng nhanh theo ngày, tuần, tháng (nằm trong Vinh danh & Xếp hạng) ----------
 const ctKey={BDD:r=>dic.q2[r[4]],BDM:r=>dic.q1[r[5]],DSA:r=>r[12]>=0?D.an[r[12]]:null};
@@ -941,7 +951,7 @@ function ctDc(){const el=$('#ct-dcw'),L=(CTM||{}).dachot||[];if(!L.length){el.in
   if(x.bang){const t=x.bang,nr=new Set(t.so||[]);b=`<div class="tw" style="margin-top:8px"><table><thead><tr>${t.cot.map((c,i)=>`<th class="${nr.has(i)?'':'l'}">${ctE(c)}</th>`).join('')}</tr></thead><tbody>${t.dong.map(r=>`<tr>${r.map((v,i)=>`<td class="${nr.has(i)?'':'l'}">${nr.has(i)?ctN(v):ctE(i==2?ctTC(v):v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   else if(x.cohort){const W=Object.values(x.cohort).flatMap(c=>c.dong.filter(r=>r.ok));b=W.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th class="l">Người đạt</th><th>Doanh thu</th><th class="l">Người giới thiệu</th></tr></thead><tbody>${W.map(r=>`<tr><td class="l">${ctE(ctTC(r.ten))}</td><td>${ctN(r.DT)}</td><td class="l">${ctE(ctTC(r.ngt))}</td></tr>`).join('')}</tbody></table></div>`:''}
   const li=[...(x.thele||[]),...(x.ketqua||[]).slice(0,2)];
-  return`<div class="c"><h4>${ctE(x.tieude)}</h4><p>${ctE(x.tomtat)}</p><div class="so">${ctE(x.so)}</div>${li.length||b?`<details><summary>Thể lệ và kết quả</summary>${li.length?`<ul>${li.map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`:''}</div>`}).join('')}
+  return`<div class="aw"><span class="mdl">${ctRec(x.tieude)?CT_PPL:CT_CUP}</span><h4>${ctE(x.tieude)}</h4><p>${ctE(x.tomtat)}</p><div class="so">${ctE(x.so)}</div>${li.length||b?`<details><summary>Thể lệ và kết quả</summary>${li.length?`<ul>${li.map(t=>`<li>${ctE(t)}</li>`).join('')}</ul>`:''}${b}</details>`:''}</div>`}).join('')}
 function ctHof(){cts.l=cts.hl;$$('#ct-hfl button').forEach(b=>b.classList.toggle('on',b.dataset.l==cts.hl));ctShort();ctVd();const m=mapa(focus,cut),lv=cts.hl,ABC=dic.ch.indexOf('ABBank'),ok=i=>A[i][0]!=ABC,kf={BDD:i=>dic.q2[A[i][4]],BDM:i=>dic.q1[A[i][5]],DSA:i=>D.an[i]}[lv],g=new Map,gt=k=>{let o=g.get(k);if(!o)g.set(k,o={n:ctNm(k),b:0,a:0,p:0,nw:0,ny:0});return o};
  m.base.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const o=gt(k);o.b++;const s=m.act.get(i);if(s){o.a++;o.p+=s.p}});
  if(lv!='DSA')FA.forEach(i=>{if(!ok(i))return;const k=kf(i);if(ctVl(k))return;const x=A[i][7];if(x==focus)gt(k).nw++;if(x>=J&&x<=focus)gt(k).ny++});
