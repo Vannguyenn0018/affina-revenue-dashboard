@@ -15,6 +15,7 @@
 - Inforce: đại lý không bị khóa/nghỉ/xóa/từ chối và đã tuyển tới kỳ đó. Active: có >= 1 đơn trong tháng.
   Thâm niên M1 = tháng tạo mã, M4+ từ tháng thứ 4. Productivity = phí / đại lý active. Bộ lọc sản phẩm chỉ tác động production.
 - Tài khoản test (tên có chữ "test", hoặc nằm trong `TEST_TK` ở `index.html`) và tài khoản Nháp không tính vào inforce.
+- Từ T12/2026, người ở trạng thái "Chờ cập nhật" đã hơn 1 năm không đăng nhập và không có đơn trong 12 tháng gần nhất không tính vào inforce (`A[9]`=0, `A[8]`=tháng trước). Ai đăng nhập lại hoặc có đơn thì tính lại. Các tháng trước giữ nguyên.
 - Tái tục: đếm mỗi số hợp đồng một lần (nhiều người được BH vẫn là 1; tái tục ít nhất một người thì tính là đã tái tục; phí cộng theo từng người), không tính bảo hiểm du lịch, tính theo tháng hết hạn, chỉ báo cáo tháng đã chín, tức là đã qua 20 ngày kể từ khi hết tháng (tháng 11 chín từ ngày 21/12).
 - Bộ lọc: số trong ngoặc / cột phải = số HĐ trong năm đang chọn; chọn cấp trên thì cấp dưới tự thu hẹp.
 - Manpower (tab Đội ngũ): Inforce đầu kỳ = inforce cuối tháng trước; Tuyển mới = đại lý có tháng tạo mã = tháng báo cáo; Chấm dứt = đầu kỳ + tuyển mới − inforce cuối kỳ; Δ = tăng/giảm inforce so với đầu kỳ; % chấm dứt = chấm dứt ÷ đầu kỳ. Lũy kế năm = tuyển mới từ đầu năm; Năm trước = tuyển mới cả năm trước.
